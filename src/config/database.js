@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const mongoose = require('mongoose');
 const logger = require('../utils/logger');
 
@@ -33,19 +35,43 @@ async function connectDatabase() {
 
     if (process.env.USE_MEMORY_DB_FALLBACK !== 'false') {
       try {
-        logger.info('Starting embedded MongoDB instance for seamless local operation...');
+        const isTestEnv = process.env.NODE_ENV === 'test' || (process.argv[1] && /[\\/]test[\\/]/i.test(process.argv[1]));
+        const storageDir = path.resolve(
+          process.env.MONGODB_STORAGE_PATH ||
+          (isTestEnv ? './storage/test-mongodb-data' : './storage/mongodb-data')
+        );
+
+        if (!fs.existsSync(storageDir)) {
+          fs.mkdirSync(storageDir, { recursive: true });
+        }
+
+        // Clean stale lock file if leftover from sudden computer shutdown / reset
+        const lockFile = path.join(storageDir, 'mongod.lock');
+        try {
+          if (fs.existsSync(lockFile)) {
+            const stats = fs.statSync(lockFile);
+            if (stats.size === 0) {
+              fs.unlinkSync(lockFile);
+              logger.info('Cleaned stale mongod.lock file from previous session.');
+            }
+          }
+        } catch (lockErr) {}
+
+        logger.info(`Starting persistent embedded MongoDB with WiredTiger storage at ${storageDir}...`);
         const { MongoMemoryServer } = require('mongodb-memory-server');
         memoryServer = await MongoMemoryServer.create({
           instance: {
+            dbPath: storageDir,
+            storageEngine: 'wiredTiger',
             dbName: 'whatsapp_platform'
           }
         });
         const memoryUri = memoryServer.getUri();
-        logger.info(`Embedded MongoDB running at: ${memoryUri}`);
+        logger.info(`Persistent Embedded MongoDB running at: ${memoryUri}`);
 
         await mongoose.connect(memoryUri);
         bindEvents();
-        logger.success('Connected to embedded MongoDB database successfully.');
+        logger.success('Connected to persistent embedded MongoDB database successfully.');
         return mongoose.connection;
       } catch (memErr) {
         logger.error('Failed to start embedded MongoDB instance:', memErr);
@@ -63,6 +89,7 @@ async function disconnectDatabase() {
     if (memoryServer) {
       await memoryServer.stop();
       logger.info('Embedded MongoDB server stopped.');
+      memoryServer = null;
     }
   } catch (err) {
     logger.error('Error disconnecting database:', err);

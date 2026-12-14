@@ -1,6 +1,8 @@
 const assert = require('assert');
 const baileysService = require('../src/services/whatsapp/baileysService');
 const { connectDatabase, disconnectDatabase } = require('../src/config/database');
+const { useMongoAuthState, hasSavedMongoSession, clearMongoSession, syncMongoToDisk } = require('../src/services/whatsapp/mongoAuthState');
+const { clearSession, hasExistingSession } = require('../src/services/whatsapp/sessionStore');
 const Message = require('../src/models/Message');
 
 async function testMultiAccountSystem() {
@@ -91,6 +93,28 @@ async function testMultiAccountSystem() {
   // Cancel the test connecting socket cleanly
   await baileysService.cancelPairing('account_2');
   console.log('  ✅ Reconnect session purge and fresh socket initialization confirmed');
+
+  // Test 8: Verifying MongoDB Session Persistence & Graceful Shutdown Preservation
+  console.log('\n[TEST 8] Verifying MongoDB Session Persistence across disk loss & graceful shutdown...');
+  const { saveCreds } = await useMongoAuthState('account_3');
+  await saveCreds();
+  assert.strictEqual(await hasSavedMongoSession('account_3'), true);
+
+  // Simulate disk session wipe, verify MongoDB still holds creds and restores them
+  clearSession('account_3');
+  assert.strictEqual(hasExistingSession('account_3'), false);
+  assert.strictEqual(await hasSavedMongoSession('account_3'), true);
+  assert.strictEqual(await syncMongoToDisk('account_3'), true);
+  assert.strictEqual(hasExistingSession('account_3'), true);
+
+  // Graceful disconnect(false) must NOT wipe MongoDB credentials
+  await baileysService.disconnect(false);
+  assert.strictEqual(await hasSavedMongoSession('account_3'), true);
+
+  // Explicit cleanup
+  await clearMongoSession('account_3');
+  assert.strictEqual(await hasSavedMongoSession('account_3'), false);
+  console.log('  ✅ MongoDB session persistence & graceful shutdown safety verified');
 
   await disconnectDatabase();
 

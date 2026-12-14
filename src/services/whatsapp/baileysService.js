@@ -1,6 +1,5 @@
 const {
   makeWASocket,
-  useMultiFileAuthState,
   DisconnectReason,
   fetchLatestBaileysVersion,
   Browsers
@@ -9,6 +8,12 @@ const pino = require('pino');
 const QRCode = require('qrcode');
 const mongoose = require('mongoose');
 const { getSessionPath, hasExistingSession, clearSession } = require('./sessionStore');
+const {
+  useMongoAuthState,
+  hasSavedMongoSession,
+  clearMongoSession,
+  syncMongoToDisk
+} = require('./mongoAuthState');
 const WhatsAppSession = require('../../models/WhatsAppSession');
 const ActivityLog = require('../../models/ActivityLog');
 const logger = require('../../utils/logger');
@@ -107,10 +112,10 @@ class SingleAccountSession {
       this.reconnectTimeout = null;
     }
 
-    // If forcing fresh or previously disconnected, purge old session files on disk first
-    if (forceFresh || this.status === 'disconnected') {
-      logger.info(`[${this.label}] Purging previous session files before initializing connection...`);
-      clearSession(this.sessionId);
+    // If forcing fresh, purge old session files on disk and Database records
+    if (forceFresh) {
+      logger.info(`[${this.label}] Explicit fresh pairing requested. Purging previous session...`);
+      await clearMongoSession(this.sessionId);
       this.qrCode = null;
       this.qrDataUrl = null;
       this.pairingCode = null;
@@ -125,8 +130,10 @@ class SingleAccountSession {
     await this.updateDatabase(this.status);
 
     try {
-      const sessionPath = getSessionPath(this.sessionId);
-      const { state, saveCreds } = await useMultiFileAuthState(sessionPath);
+      // Sync any saved MongoDB credentials to disk cache if available
+      await syncMongoToDisk(this.sessionId);
+
+      const { state, saveCreds } = await useMongoAuthState(this.sessionId);
       let version;
       try {
         const vInfo = await fetchLatestBaileysVersion();
@@ -263,8 +270,8 @@ class SingleAccountSession {
             this.isReconnecting = false;
 
             if (statusCode === DisconnectReason.loggedOut) {
-              clearSession(this.sessionId);
-              logger.info(`[${this.label}] Account was logged out. Session files purged.`);
+              await clearMongoSession(this.sessionId);
+              logger.info(`[${this.label}] Account was logged out. Session files and Database records purged.`);
             }
 
             await this.updateDatabase('disconnected', { disconnectedAt: new Date() });
@@ -354,7 +361,7 @@ class SingleAccountSession {
       }
 
       if (logout) {
-        clearSession(this.sessionId);
+        await clearMongoSession(this.sessionId);
       }
 
       this.status = 'disconnected';
@@ -405,9 +412,9 @@ class SingleAccountSession {
       this.socket = null;
     }
 
-    if (forceFresh || this.status !== 'connected') {
-      clearSession(this.sessionId);
-      logger.info(`[${this.label}] Purged session files from disk for clean reconnection.`);
+    if (forceFresh) {
+      await clearMongoSession(this.sessionId);
+      logger.info(`[${this.label}] Purged session from Database and disk for clean reconnection.`);
     }
 
     this.status = 'disconnected';
@@ -679,8 +686,21 @@ class MultiAccountBaileysService {
   }
 
   async disconnect(sessionId, logout = true) {
+    if (typeof sessionId === 'boolean') {
+      return await this.disconnectAll(sessionId);
+    }
     const targetSession = this.getAccount(sessionId);
     return await targetSession.disconnect(logout);
+  }
+
+  async disconnectAll(logout = false) {
+    const results = [];
+    for (const session of this.accounts.values()) {
+      if (session.socket || session.status !== 'disconnected') {
+        results.push(await session.disconnect(logout));
+      }
+    }
+    return results;
   }
 
   async requestPairingCode(sessionId, phoneNumber) {
@@ -693,7 +713,7 @@ class MultiAccountBaileysService {
   }
 
   async autoRestoreAll() {
-    logger.info(`Scanning all ${this.maxAccounts} account slots for saved credentials...`);
+    logger.info(`Scanning all ${this.maxAccounts} account slots for saved credentials in Database & Storage...`);
     let restoredCount = 0;
     for (let slot = 1; slot <= this.maxAccounts; slot++) {
       const sessionId = `account_${slot}`;
@@ -707,17 +727,23 @@ class MultiAccountBaileysService {
         fs.cpSync(defaultPath, account1Path, { recursive: true });
       }
 
-      if (hasExistingSession(sessionId)) {
-        logger.info(`Found saved credentials for Account #${slot} (${sessionId}). Auto-restoring connection in background...`);
+      // 1. Sync from MongoDB to disk if present
+      await syncMongoToDisk(sessionId);
+
+      // 2. Check if credentials exist in MongoDB or on disk
+      const hasSaved = await hasSavedMongoSession(sessionId);
+      if (hasSaved) {
+        logger.info(`Found saved credentials for Account #${slot} (${sessionId}) in Database. Auto-restoring connection in background...`);
         const session = this.accounts.get(sessionId);
-        session.initSocket().catch(err => {
+        session.isAdded = true;
+        session.initSocket(false).catch(err => {
           logger.warn(`Failed to auto-restore Account #${slot}:`, err.message);
         });
         restoredCount++;
       }
     }
     if (restoredCount === 0) {
-      logger.info('No saved WhatsApp accounts found. Link devices via /whatsapp/connect.');
+      logger.info('No saved WhatsApp accounts found in Database. Link devices via /whatsapp/connect.');
     }
   }
 }

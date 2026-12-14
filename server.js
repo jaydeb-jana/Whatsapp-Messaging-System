@@ -47,7 +47,7 @@ async function bootstrap() {
     const handleShutdown = async (signal) => {
       logger.info(`Received ${signal}. Shutting down gracefully...`);
       try {
-        await baileysService.disconnect(false); // disconnect socket without logging out session
+        await baileysService.disconnectAll(false); // disconnect active sockets without logging out sessions
         await disconnectDatabase();
         server.close(() => {
           logger.info('HTTP server closed.');
