@@ -27,7 +27,7 @@
           <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
           </svg>
-          Manage Accounts (5 Slots)
+          Manage Accounts (<%= maxAccounts %> Safe Slots)
         </a>
       </div>
     </div>
@@ -57,9 +57,9 @@
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 0.75rem;">
       <div style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.15rem;">
         <div style="font-size: 1.6rem; margin-bottom: 0.5rem;">📱</div>
-        <h3 style="font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 0.35rem;">Multi-Account (5 Slots)</h3>
+        <h3 style="font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 0.35rem;">Multi-Account (<%= maxAccounts %> Safe Slots)</h3>
         <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5;">
-          Connect up to 5 independent WhatsApp accounts concurrently. Each slot runs an isolated Baileys socket with zero cross-talk.
+          Dynamically sized to your hosting hardware (CPU, RAM &amp; disk). Safely run up to <%= maxAccounts %> isolated Baileys sockets concurrently.
         </p>
       </div>
 
@@ -443,7 +443,7 @@ fetch('http://localhost:4000/api/messages/send', {
       <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
         <span class="badge badge-info" style="font-weight: 800; font-size: 0.8rem;">GET</span>
         <code style="font-size: 0.95rem; font-weight: 700; color: #fff;">/api/whatsapp/accounts</code>
-        <span style="color: var(--text-muted); font-size: 0.82rem;">— Query Active Account Channels (0 to 5 Slots)</span>
+        <span style="color: var(--text-muted); font-size: 0.82rem;">— Query Active Account Channels &amp; Server Safe Capacity</span>
       </div>
 
       <div class="code-box-container">

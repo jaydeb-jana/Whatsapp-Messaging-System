@@ -4,6 +4,7 @@ const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const session = require('express-session');
 const expressLayouts = require('express-ejs-layouts');
+const baileysService = require('./services/whatsapp/baileysService');
 
 const securityMiddleware = require('./middleware/security');
 const pinAuthMiddleware = require('./middleware/pinAuth');
@@ -64,6 +65,8 @@ app.set('layout', 'layouts/main');
 app.use((req, res, next) => {
   res.locals.appName = process.env.APP_NAME || 'WhatsFlow Pro';
   res.locals.currentPath = req.path;
+  res.locals.maxAccounts = baileysService.maxAccounts;
+  res.locals.serverCapacity = baileysService.getCapacityInfo();
   res.locals.isPinVerified = (req.session && req.session.isPinVerified) ||
                              (req.signedCookies && req.signedCookies.app_pin_verified === 'true');
   next();

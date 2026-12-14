@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.activeSessionId = window.currentSessionId || 'account_1';
   window.activeSlot = window.currentSlot || 1;
-  const maxAccounts = window.maxAccounts || 5;
+  let maxAccounts = window.maxAccounts || 5;
 
   let pendingPairingSessionId = null;
   let pendingPairingSlot = null;
@@ -73,7 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
   window.openPairingModal = async () => {
     try {
       if (cardAddButton && cardAddButton.classList.contains('disabled')) {
-        if (window.showToast) window.showToast('Maximum 5 WhatsApp accounts already in use.', 'warn');
+        if (window.showToast) window.showToast(`Safe server capacity (${maxAccounts} WhatsApp accounts) already in use.`, 'warn');
         return;
       }
 
@@ -508,17 +508,47 @@ document.addEventListener('DOMContentLoaded', () => {
     refreshAccountsSummary();
   }
 
-  function refreshAccountsSummary() {
-    fetch('/api/whatsapp/accounts')
+  function refreshAccountsSummary(forceRefresh = false) {
+    const endpoint = forceRefresh ? '/api/whatsapp/accounts?refresh=1' : '/api/whatsapp/accounts';
+    fetch(endpoint)
       .then(res => res.json())
       .then(data => {
         if (!data.success) return;
 
-        if (connectedCountPill) {
-          connectedCountPill.textContent = `${data.connectedCount} / ${data.maxAccounts} Online`;
+        if (typeof data.maxAccounts === 'number') {
+          maxAccounts = data.maxAccounts;
+          window.maxAccounts = maxAccounts;
         }
 
-        const addedCount = data.addedAccounts ? data.addedAccounts.length : 1;
+        const safeMaxText = document.getElementById('safe-max-text');
+        if (safeMaxText) safeMaxText.textContent = `${maxAccounts} WhatsApp accounts`;
+
+        if (connectedCountPill) {
+          connectedCountPill.textContent = `${data.connectedCount} / ${maxAccounts} Safe`;
+        }
+
+        if (data.serverCapacity) {
+          const cap = data.serverCapacity;
+          const elCpu = document.getElementById('cap-cpu');
+          const elCpuLim = document.getElementById('cap-cpu-limit');
+          const elRam = document.getElementById('cap-ram');
+          const elRamLim = document.getElementById('cap-ram-limit');
+          const elDisk = document.getElementById('cap-disk');
+          const elDiskLim = document.getElementById('cap-disk-limit');
+          const elSafeLim = document.getElementById('cap-safe-limit');
+          const elBottleneck = document.getElementById('cap-bottleneck');
+
+          if (elCpu && cap.cpu) elCpu.textContent = `${cap.cpu.cores} Cores @ ${cap.cpu.speedGHz} GHz`;
+          if (elCpuLim && cap.limits) elCpuLim.textContent = `CPU Safe Limit: ${cap.limits.cpu} accounts`;
+          if (elRam && cap.memory) elRam.textContent = `${cap.memory.totalGB} GB Total (${cap.memory.freeGB} GB Free)`;
+          if (elRamLim && cap.limits) elRamLim.textContent = `RAM Safe Limit: ${cap.limits.ram} accounts`;
+          if (elDisk && cap.disk) elDisk.textContent = `${cap.disk.freeGB} GB Free / ${cap.disk.totalGB} GB`;
+          if (elDiskLim && cap.limits) elDiskLim.textContent = `Disk Safe Limit: ${cap.limits.disk} accounts`;
+          if (elSafeLim) elSafeLim.textContent = `${maxAccounts} Accounts Safe`;
+          if (elBottleneck) elBottleneck.textContent = `By ${cap.limitingFactor} • ${cap.healthStatus}`;
+        }
+
+        const addedCount = data.addedAccounts ? data.addedAccounts.length : 0;
         const isMax = addedCount >= maxAccounts;
 
         if (btnQuickAdd) {
@@ -537,11 +567,19 @@ document.addEventListener('DOMContentLoaded', () => {
           addCardTitle.textContent = isMax ? 'Max Slots Reached' : '+ Add Account';
         }
         if (addCardSubtitle) {
-          addCardSubtitle.textContent = isMax ? '5 of 5 accounts in use' : `Link another number (${addedCount}/${maxAccounts})`;
+          addCardSubtitle.textContent = isMax
+            ? `${maxAccounts} of ${maxAccounts} safe slots in use`
+            : `Link another number (${addedCount}/${maxAccounts} Safe)`;
+        }
+
+        if (forceRefresh && window.showToast) {
+          window.showToast(`Server safe capacity recalculated: ${maxAccounts} accounts`, 'success');
         }
       })
       .catch(() => {});
   }
+
+  window.recalculateCapacity = () => refreshAccountsSummary(true);
 
   // Switch Active Slot function
   window.switchAccountSlot = async (sessionId, slot) => {

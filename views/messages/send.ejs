@@ -8,11 +8,11 @@
     </div>
     <div>
       <div class="banner-title" style="color: #f87171;">No WhatsApp Accounts Connected</div>
-      <div class="banner-desc">You must pair at least one of your 5 WhatsApp accounts before you can transmit messages.</div>
+      <div class="banner-desc">You must pair at least one of your <%= typeof maxAccounts !== 'undefined' ? maxAccounts : '' %> safe WhatsApp account slots before you can transmit messages.</div>
     </div>
   </div>
   <div>
-    <a href="/whatsapp/connect" class="btn btn-primary btn-sm">Connect Accounts (0/5) &rarr;</a>
+    <a href="/whatsapp/connect" class="btn btn-primary btn-sm">Connect Accounts (0/<%= typeof maxAccounts !== 'undefined' ? maxAccounts : '' %>) &rarr;</a>
   </div>
 </div>
 

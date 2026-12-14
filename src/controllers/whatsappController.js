@@ -8,12 +8,15 @@ exports.renderConnect = async (req, res, next) => {
     const currentAccount = baileysService.getAccount(slot);
     const statusInfo = currentAccount.getStatus();
 
+    const serverCapacity = baileysService.getCapacityInfo();
+
     res.render('whatsapp/connect', {
       title: 'WhatsApp Connection Management',
       page: 'connect',
       accounts: addedAccounts,
       allAccounts: baileysService.getAllAccounts(),
       maxAccounts: baileysService.maxAccounts,
+      serverCapacity,
       selectedSlot: currentAccount.slot,
       selectedSessionId: currentAccount.sessionId,
       statusInfo,
@@ -46,13 +49,16 @@ exports.getStatus = (req, res) => {
 
 exports.getAllAccountsApi = (req, res) => {
   try {
+    const forceRefresh = req.query.refresh === '1' || req.query.refresh === 'true';
+    const serverCapacity = baileysService.getCapacityInfo(forceRefresh);
     return res.json({
       success: true,
       accounts: baileysService.getAllAccounts(),
       addedAccounts: baileysService.getAddedAccounts(),
       connectedCount: baileysService.getConnectedAccounts().length,
       addedCount: baileysService.getAddedAccounts().length,
-      maxAccounts: baileysService.maxAccounts
+      maxAccounts: baileysService.maxAccounts,
+      serverCapacity
     });
   } catch (err) {
     return res.status(500).json({

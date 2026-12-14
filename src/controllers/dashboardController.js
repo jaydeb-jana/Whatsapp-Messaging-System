@@ -21,6 +21,7 @@ exports.renderDashboard = async (req, res, next) => {
       accounts,
       connectedCount: connectedAccounts.length,
       maxAccounts: baileysService.maxAccounts,
+      serverCapacity: baileysService.getCapacityInfo(),
       stats,
       recentActivities
     });
@@ -42,7 +43,8 @@ exports.renderDocs = async (req, res, next) => {
       statusInfo,
       accounts,
       connectedAccounts,
-      maxAccounts: baileysService.maxAccounts
+      maxAccounts: baileysService.maxAccounts,
+      serverCapacity: baileysService.getCapacityInfo()
     });
   } catch (err) {
     logger.error('Error rendering documentation page:', err);

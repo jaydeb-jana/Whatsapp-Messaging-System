@@ -9,14 +9,14 @@
         <span>WhatsApp Multi-Account Manager</span>
       </h2>
       <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem;">
-        Connect and operate up to <strong>5 WhatsApp accounts</strong> concurrently. Click the <strong>+</strong> button to add a new account.
+        Connect and operate up to <strong id="safe-max-text"><%= maxAccounts %> WhatsApp accounts</strong> safely on this server (calculated from CPU, RAM &amp; storage).
       </p>
     </div>
     <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
       <div style="background: var(--bg-main); padding: 0.45rem 0.95rem; border-radius: var(--radius-full); border: 1px solid var(--border-color); font-size: 0.82rem;">
         <span style="color: var(--text-muted);">Active Channels:</span>
         <strong id="connected-count-pill" style="color: var(--text-accent);">
-          <%= accounts.filter(a => a.connected).length %> / 5 Online
+          <%= accounts.filter(a => a.connected).length %> / <%= maxAccounts %> Safe
         </strong>
       </div>
       <button class="btn btn-primary btn-sm" id="btn-quick-add" onclick="openPairingModal()" <%= accounts.length >= maxAccounts ? 'disabled style="opacity:0.5;"' : '' %>>
@@ -27,6 +27,45 @@
       </button>
     </div>
   </div>
+
+  <!-- Live Server Hardware & Safe Capacity Breakdown -->
+  <% if (typeof serverCapacity !== 'undefined' && serverCapacity) { %>
+  <div id="server-capacity-bar" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; padding: 0.85rem 1rem; background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: var(--radius-md);">
+    <div>
+      <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted);">CPU Power</div>
+      <div style="font-size: 0.84rem; font-weight: 700; color: #fff; margin-top: 0.15rem;" id="cap-cpu">
+        <%= serverCapacity.cpu.cores %> Cores @ <%= serverCapacity.cpu.speedGHz %> GHz
+      </div>
+      <div style="font-size: 0.72rem; color: var(--text-secondary);" id="cap-cpu-limit">CPU Safe Limit: <%= serverCapacity.limits.cpu %> accounts</div>
+    </div>
+    <div>
+      <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted);">Memory (RAM)</div>
+      <div style="font-size: 0.84rem; font-weight: 700; color: #fff; margin-top: 0.15rem;" id="cap-ram">
+        <%= serverCapacity.memory.totalGB %> GB Total (<%= serverCapacity.memory.freeGB %> GB Free)
+      </div>
+      <div style="font-size: 0.72rem; color: var(--text-secondary);" id="cap-ram-limit">RAM Safe Limit: <%= serverCapacity.limits.ram %> accounts</div>
+    </div>
+    <div>
+      <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted);">Storage Space</div>
+      <div style="font-size: 0.84rem; font-weight: 700; color: #fff; margin-top: 0.15rem;" id="cap-disk">
+        <%= serverCapacity.disk.freeGB %> GB Free / <%= serverCapacity.disk.totalGB %> GB
+      </div>
+      <div style="font-size: 0.72rem; color: var(--text-secondary);" id="cap-disk-limit">Disk Safe Limit: <%= serverCapacity.limits.disk %> accounts</div>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
+      <div>
+        <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted);">Safe Hosting Capacity</div>
+        <div style="font-size: 0.92rem; font-weight: 800; color: #10b981; margin-top: 0.1rem;" id="cap-safe-limit">
+          <%= maxAccounts %> Accounts Safe
+        </div>
+        <div style="font-size: 0.72rem; color: var(--text-secondary);" id="cap-bottleneck">
+          By <%= serverCapacity.limitingFactor %> • <%= serverCapacity.healthStatus %>
+        </div>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="window.recalculateCapacity && window.recalculateCapacity()" title="Recalculate Server Capacity" style="padding: 0.35rem 0.6rem; font-size: 0.72rem;">↻</button>
+    </div>
+  </div>
+  <% } %>
 
   <!-- Dynamic Account Slots Grid + Plus (+) Add Card -->
   <div class="slots-grid-container" id="slots-grid">
@@ -109,7 +148,7 @@
         <%= accounts.length >= maxAccounts ? 'Max Slots Reached' : '+ Add Account' %>
       </div>
       <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.2rem;" id="add-card-subtitle">
-        <%= accounts.length >= maxAccounts ? '5 of 5 accounts in use' : 'Link another number (' + accounts.length + '/5)' %>
+        <%= accounts.length >= maxAccounts ? (maxAccounts + ' of ' + maxAccounts + ' safe slots in use') : ('Link another number (' + accounts.length + '/' + maxAccounts + ' Safe)') %>
       </div>
     </div>
   </div>

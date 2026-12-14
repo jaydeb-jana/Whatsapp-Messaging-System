@@ -1,21 +1,43 @@
 const assert = require('assert');
 const baileysService = require('../src/services/whatsapp/baileysService');
+const { calculateServerCapacity } = require('../src/utils/serverCapacity');
 const { connectDatabase, disconnectDatabase } = require('../src/config/database');
 const { useMongoAuthState, hasSavedMongoSession, clearMongoSession, syncMongoToDisk } = require('../src/services/whatsapp/mongoAuthState');
 const { clearSession, hasExistingSession } = require('../src/services/whatsapp/sessionStore');
 const Message = require('../src/models/Message');
 
 async function testMultiAccountSystem() {
-  console.log('\n--- 🧪 TESTING MULTI-ACCOUNT DYNAMIC PLUS (+) & CONDITIONAL PERSISTENCE ---\n');
+  console.log('\n--- 🧪 TESTING MULTI-ACCOUNT DYNAMIC CAPACITY & PERSISTENCE ---\n');
 
   await connectDatabase();
 
-  // Test 1: Exactly 5 accounts configured
-  console.log('[TEST 1] Verifying 5 max account slots...');
-  assert.strictEqual(baileysService.maxAccounts, 5);
+  // Test 1: Dynamic hardware-calculated safe account capacity
+  console.log('[TEST 1] Verifying dynamic hardware-calculated safe account slots...');
+  const capacity = baileysService.getCapacityInfo(true);
+  assert(capacity.safeMaxAccounts >= 1);
+  assert(capacity.cpu.cores >= 1);
+  assert(capacity.memory.totalMB >= 256);
+  assert.strictEqual(baileysService.maxAccounts, capacity.safeMaxAccounts);
   const accounts = baileysService.getAllAccounts();
-  assert.strictEqual(accounts.length, 5);
-  console.log('  ✅ Exactly 5 account slots exist in the manager');
+  assert.strictEqual(accounts.length, baileysService.maxAccounts);
+
+  // Verify scaling across low-spec vs high-spec hosting profiles
+  const tinyVps = calculateServerCapacity({
+    cpuCores: 1,
+    cpuSpeedMHz: 2000,
+    totalRamBytes: 512 * 1024 * 1024,
+    freeRamBytes: 220 * 1024 * 1024,
+    freeDiskMB: 2000
+  });
+  const largeVps = calculateServerCapacity({
+    cpuCores: 8,
+    cpuSpeedMHz: 3200,
+    totalRamBytes: 16 * 1024 * 1024 * 1024,
+    freeRamBytes: 10 * 1024 * 1024 * 1024,
+    freeDiskMB: 100000
+  });
+  assert(largeVps.safeMaxAccounts > tinyVps.safeMaxAccounts);
+  console.log(`  ✅ Safe capacity dynamically calculated: ${baileysService.maxAccounts} accounts (Tiny VPS=${tinyVps.safeMaxAccounts}, Large Server=${largeVps.safeMaxAccounts})`);
 
   // Test 2: Temporary pairing handshake does NOT persist slot until connected
   console.log('\n[TEST 2] Verifying Temporary Pairing does NOT save slot before connection...');

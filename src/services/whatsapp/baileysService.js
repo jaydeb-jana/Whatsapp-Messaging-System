@@ -15,10 +15,12 @@ const {
   syncMongoToDisk
 } = require('./mongoAuthState');
 const WhatsAppSession = require('../../models/WhatsAppSession');
+const WhatsAppAuthState = require('../../models/WhatsAppAuthState');
 const ActivityLog = require('../../models/ActivityLog');
+const { calculateServerCapacity } = require('../../utils/serverCapacity');
 const logger = require('../../utils/logger');
 
-const MAX_ACCOUNTS = 5;
+const CAPACITY_CACHE_TTL_MS = 5000;
 
 class SingleAccountSession {
   constructor(slotNumber, ioCallback) {
@@ -491,14 +493,53 @@ class SingleAccountSession {
 
 class MultiAccountBaileysService {
   constructor() {
-    this.maxAccounts = MAX_ACCOUNTS;
     this.io = null;
     this.accounts = new Map();
+    this._capacityCache = null;
+    this._capacityCacheTime = 0;
 
-    // Initialize 5 account slots
-    for (let slot = 1; slot <= this.maxAccounts; slot++) {
-      const sessionId = `account_${slot}`;
+    // Initialize slots up to initial hardware safe capacity
+    this.syncCapacitySlots();
+  }
+
+  getCapacityInfo(forceRefresh = false) {
+    const now = Date.now();
+    if (forceRefresh || !this._capacityCache || (now - this._capacityCacheTime) > CAPACITY_CACHE_TTL_MS) {
+      this._capacityCache = calculateServerCapacity();
+      this._capacityCacheTime = now;
+    }
+    return this._capacityCache;
+  }
+
+  _highestExistingSlot() {
+    let highest = 1;
+    for (const session of this.accounts.values()) {
+      if ((session.isAdded || session.isConnected()) && session.slot > highest) {
+        highest = session.slot;
+      }
+    }
+    return highest;
+  }
+
+  get maxAccounts() {
+    const capacity = this.getCapacityInfo();
+    return Math.max(capacity.safeMaxAccounts, this._highestExistingSlot());
+  }
+
+  ensureSlot(slotNumber) {
+    const slot = parseInt(slotNumber, 10);
+    if (!slot || slot < 1) return this.accounts.get('account_1');
+    const sessionId = `account_${slot}`;
+    if (!this.accounts.has(sessionId)) {
       this.accounts.set(sessionId, new SingleAccountSession(slot, (event, data) => this.broadcast(event, data)));
+    }
+    return this.accounts.get(sessionId);
+  }
+
+  syncCapacitySlots() {
+    const limit = this.maxAccounts;
+    for (let slot = 1; slot <= limit; slot++) {
+      this.ensureSlot(slot);
     }
   }
 
@@ -521,13 +562,22 @@ class MultiAccountBaileysService {
 
   getAccount(sessionId) {
     const id = this.normalizeSessionId(sessionId);
-    return this.accounts.get(id) || this.accounts.get('account_1');
+    const match = /^account_(\d+)$/.exec(id);
+    if (match) {
+      const slot = parseInt(match[1], 10);
+      if (slot <= this.maxAccounts || this.accounts.has(id)) {
+        return this.ensureSlot(slot);
+      }
+    }
+    return this.accounts.get(id) || this.ensureSlot(1);
   }
 
   getAllAccounts() {
+    this.syncCapacitySlots();
     const list = [];
-    for (let slot = 1; slot <= this.maxAccounts; slot++) {
-      const session = this.accounts.get(`account_${slot}`);
+    const limit = this.maxAccounts;
+    for (let slot = 1; slot <= limit; slot++) {
+      const session = this.ensureSlot(slot);
       list.push(session.getStatus());
     }
     return list;
@@ -542,9 +592,10 @@ class MultiAccountBaileysService {
   }
 
   startNewAccountPairing() {
-    for (let slot = 1; slot <= this.maxAccounts; slot++) {
-      const sessionId = `account_${slot}`;
-      const session = this.accounts.get(sessionId);
+    const limit = this.maxAccounts;
+    for (let slot = 1; slot <= limit; slot++) {
+      const session = this.ensureSlot(slot);
+      const sessionId = session.sessionId;
       if (session && !session.isAdded && !session.isConnected()) {
         logger.info(`Starting temporary pairing handshake for ${session.label} (${sessionId})...`);
         // Purge any stale session files before pairing handshake
@@ -561,7 +612,7 @@ class MultiAccountBaileysService {
     }
     return {
       success: false,
-      error: 'Maximum 5 WhatsApp accounts already connected or pending.'
+      error: `Safe server capacity reached (${limit} of ${limit} WhatsApp accounts in use).`
     };
   }
 
@@ -583,9 +634,10 @@ class MultiAccountBaileysService {
   }
 
   addAccountSlot() {
-    for (let slot = 1; slot <= this.maxAccounts; slot++) {
-      const sessionId = `account_${slot}`;
-      const session = this.accounts.get(sessionId);
+    const limit = this.maxAccounts;
+    for (let slot = 1; slot <= limit; slot++) {
+      const session = this.ensureSlot(slot);
+      const sessionId = session.sessionId;
       if (session && !session.isAdded) {
         session.isAdded = true;
         logger.info(`Added new WhatsApp account slot: ${session.label} (${sessionId})`);
@@ -600,7 +652,7 @@ class MultiAccountBaileysService {
     }
     return {
       success: false,
-      error: 'Maximum of 5 WhatsApp accounts already added.'
+      error: `Safe server limit of ${limit} WhatsApp accounts already reached.`
     };
   }
 
@@ -649,6 +701,7 @@ class MultiAccountBaileysService {
       ...connectedAcc,
       totalConnected,
       maxAccounts: this.maxAccounts,
+      serverCapacity: this.getCapacityInfo(),
       accounts: all
     };
   }
@@ -705,7 +758,7 @@ class MultiAccountBaileysService {
 
   async requestPairingCode(sessionId, phoneNumber) {
     const id = this.normalizeSessionId(sessionId);
-    const session = this.accounts.get(id);
+    const session = this.getAccount(id);
     if (!session) {
       throw new Error(`Account slot [${id}] not found`);
     }
@@ -713,9 +766,25 @@ class MultiAccountBaileysService {
   }
 
   async autoRestoreAll() {
-    logger.info(`Scanning all ${this.maxAccounts} account slots for saved credentials in Database & Storage...`);
+    let highestSlotToScan = this.maxAccounts;
+    try {
+      if (mongoose.connection.readyState === 1) {
+        const dbSessionIds = await WhatsAppAuthState.distinct('sessionId');
+        for (const sid of dbSessionIds) {
+          const match = /^account_(\d+)$/.exec(sid);
+          if (match) {
+            const slotNum = parseInt(match[1], 10);
+            if (slotNum > highestSlotToScan) highestSlotToScan = slotNum;
+          }
+        }
+      }
+    } catch (err) {
+      // ignore
+    }
+
+    logger.info(`Scanning ${highestSlotToScan} account slots (Safe Server Limit: ${this.maxAccounts}) for saved credentials in Database & Storage...`);
     let restoredCount = 0;
-    for (let slot = 1; slot <= this.maxAccounts; slot++) {
+    for (let slot = 1; slot <= highestSlotToScan; slot++) {
       const sessionId = `account_${slot}`;
       // Also check if legacy 'default' session exists and migrate it to account_1
       if (slot === 1 && hasExistingSession('default') && !hasExistingSession('account_1')) {
@@ -734,7 +803,7 @@ class MultiAccountBaileysService {
       const hasSaved = await hasSavedMongoSession(sessionId);
       if (hasSaved) {
         logger.info(`Found saved credentials for Account #${slot} (${sessionId}) in Database. Auto-restoring connection in background...`);
-        const session = this.accounts.get(sessionId);
+        const session = this.ensureSlot(slot);
         session.isAdded = true;
         session.initSocket(false).catch(err => {
           logger.warn(`Failed to auto-restore Account #${slot}:`, err.message);
