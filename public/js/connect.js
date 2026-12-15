@@ -538,13 +538,33 @@ document.addEventListener('DOMContentLoaded', () => {
           const elSafeLim = document.getElementById('cap-safe-limit');
           const elBottleneck = document.getElementById('cap-bottleneck');
 
-          if (elCpu && cap.cpu) elCpu.textContent = `${cap.cpu.cores} Cores @ ${cap.cpu.speedGHz} GHz`;
-          if (elCpuLim && cap.limits) elCpuLim.textContent = `CPU Safe Limit: ${cap.limits.cpu} accounts`;
-          if (elRam && cap.memory) elRam.textContent = `${cap.memory.totalGB} GB Total (${cap.memory.freeGB} GB Free)`;
-          if (elRamLim && cap.limits) elRamLim.textContent = `RAM Safe Limit: ${cap.limits.ram} accounts`;
-          if (elDisk && cap.disk) elDisk.textContent = `${cap.disk.freeGB} GB Free / ${cap.disk.totalGB} GB`;
-          if (elDiskLim && cap.limits) elDiskLim.textContent = `Disk Safe Limit: ${cap.limits.disk} accounts`;
-          if (elSafeLim) elSafeLim.textContent = `${maxAccounts} Accounts Safe`;
+          if (elCpu && cap.cpu) {
+            elCpu.textContent = `${cap.cpu.cores} ${cap.cpu.cores < 1 ? 'vCPU' : 'Cores'} @ ${cap.cpu.speedGHz} GHz`;
+          }
+          if (elCpuLim && cap.limits) {
+            elCpuLim.textContent = `CPU Safe Limit: ${cap.limits.cpu} ${cap.limits.cpu === 1 ? 'account' : 'accounts'}`;
+          }
+          if (elRam && cap.memory) {
+            elRam.textContent = cap.memory.totalMB < 1024
+              ? `${cap.memory.totalMB} MB Limit (${cap.memory.freeMB} MB Free)`
+              : `${cap.memory.totalGB} GB Total (${cap.memory.freeGB} GB Free)`;
+          }
+          if (elRamLim && cap.limits) {
+            elRamLim.textContent = `RAM Safe Limit: ${cap.limits.ram} ${cap.limits.ram === 1 ? 'account' : 'accounts'}`;
+          }
+          if (elDisk && cap.disk) {
+            elDisk.textContent = (cap.environment && cap.environment.isSharedCloudDisk)
+              ? 'Ephemeral Container Disk'
+              : `${cap.disk.freeGB} GB Free / ${cap.disk.totalGB} GB`;
+          }
+          if (elDiskLim && cap.limits) {
+            elDiskLim.textContent = (cap.environment && cap.environment.isSharedCloudDisk)
+              ? 'Sessions saved in MongoDB'
+              : `Disk Safe Limit: ${cap.limits.disk} accounts`;
+          }
+          if (elSafeLim) {
+            elSafeLim.textContent = `${maxAccounts} ${maxAccounts === 1 ? 'Account' : 'Accounts'} Safe`;
+          }
           if (elBottleneck) elBottleneck.textContent = `By ${cap.limitingFactor} • ${cap.healthStatus}`;
         }
 

@@ -32,31 +32,45 @@
   <% if (typeof serverCapacity !== 'undefined' && serverCapacity) { %>
   <div id="server-capacity-bar" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; padding: 0.85rem 1rem; background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: var(--radius-md);">
     <div>
-      <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted);">CPU Power</div>
-      <div style="font-size: 0.84rem; font-weight: 700; color: #fff; margin-top: 0.15rem;" id="cap-cpu">
-        <%= serverCapacity.cpu.cores %> Cores @ <%= serverCapacity.cpu.speedGHz %> GHz
+      <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted);">
+        CPU Power <%= (serverCapacity.environment && serverCapacity.environment.isCpuCapped) ? '(Container Quota)' : '' %>
       </div>
-      <div style="font-size: 0.72rem; color: var(--text-secondary);" id="cap-cpu-limit">CPU Safe Limit: <%= serverCapacity.limits.cpu %> accounts</div>
+      <div style="font-size: 0.84rem; font-weight: 700; color: #fff; margin-top: 0.15rem;" id="cap-cpu">
+        <%= serverCapacity.cpu.cores %> <%= serverCapacity.cpu.cores < 1 ? 'vCPU' : 'Cores' %> @ <%= serverCapacity.cpu.speedGHz %> GHz
+      </div>
+      <div style="font-size: 0.72rem; color: var(--text-secondary);" id="cap-cpu-limit">CPU Safe Limit: <%= serverCapacity.limits.cpu %> <%= serverCapacity.limits.cpu === 1 ? 'account' : 'accounts' %></div>
     </div>
     <div>
-      <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted);">Memory (RAM)</div>
-      <div style="font-size: 0.84rem; font-weight: 700; color: #fff; margin-top: 0.15rem;" id="cap-ram">
-        <%= serverCapacity.memory.totalGB %> GB Total (<%= serverCapacity.memory.freeGB %> GB Free)
+      <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted);">
+        Memory (RAM) <%= (serverCapacity.environment && serverCapacity.environment.isMemoryCapped) ? '(Container Limit)' : '' %>
       </div>
-      <div style="font-size: 0.72rem; color: var(--text-secondary);" id="cap-ram-limit">RAM Safe Limit: <%= serverCapacity.limits.ram %> accounts</div>
+      <div style="font-size: 0.84rem; font-weight: 700; color: #fff; margin-top: 0.15rem;" id="cap-ram">
+        <% if (serverCapacity.memory.totalMB < 1024) { %>
+          <%= serverCapacity.memory.totalMB %> MB Limit (<%= serverCapacity.memory.freeMB %> MB Free)
+        <% } else { %>
+          <%= serverCapacity.memory.totalGB %> GB Total (<%= serverCapacity.memory.freeGB %> GB Free)
+        <% } %>
+      </div>
+      <div style="font-size: 0.72rem; color: var(--text-secondary);" id="cap-ram-limit">RAM Safe Limit: <%= serverCapacity.limits.ram %> <%= serverCapacity.limits.ram === 1 ? 'account' : 'accounts' %></div>
     </div>
     <div>
       <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted);">Storage Space</div>
       <div style="font-size: 0.84rem; font-weight: 700; color: #fff; margin-top: 0.15rem;" id="cap-disk">
-        <%= serverCapacity.disk.freeGB %> GB Free / <%= serverCapacity.disk.totalGB %> GB
+        <% if (serverCapacity.environment && serverCapacity.environment.isSharedCloudDisk) { %>
+          Ephemeral Container Disk
+        <% } else { %>
+          <%= serverCapacity.disk.freeGB %> GB Free / <%= serverCapacity.disk.totalGB %> GB
+        <% } %>
       </div>
-      <div style="font-size: 0.72rem; color: var(--text-secondary);" id="cap-disk-limit">Disk Safe Limit: <%= serverCapacity.limits.disk %> accounts</div>
+      <div style="font-size: 0.72rem; color: var(--text-secondary);" id="cap-disk-limit">
+        <%= (serverCapacity.environment && serverCapacity.environment.isSharedCloudDisk) ? 'Sessions saved in MongoDB' : ('Disk Safe Limit: ' + serverCapacity.limits.disk + ' accounts') %>
+      </div>
     </div>
     <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
       <div>
         <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted);">Safe Hosting Capacity</div>
         <div style="font-size: 0.92rem; font-weight: 800; color: #10b981; margin-top: 0.1rem;" id="cap-safe-limit">
-          <%= maxAccounts %> Accounts Safe
+          <%= maxAccounts %> <%= maxAccounts === 1 ? 'Account' : 'Accounts' %> Safe
         </div>
         <div style="font-size: 0.72rem; color: var(--text-secondary);" id="cap-bottleneck">
           By <%= serverCapacity.limitingFactor %> • <%= serverCapacity.healthStatus %>
@@ -292,7 +306,7 @@
       <ol class="instructions-list">
         <li>
           <div>
-            Click <strong>+ Add Account</strong> to pair a new WhatsApp channel (up to 5 accounts max).
+            Click <strong>+ Add Account</strong> to pair a new WhatsApp channel (up to <%= maxAccounts %> safe <%= maxAccounts === 1 ? 'account' : 'accounts' %>).
           </div>
         </li>
         <li>
@@ -353,7 +367,7 @@
       </div>
       <div>
         <h3 class="qr-modal-title" id="modal-title">Link WhatsApp Account</h3>
-        <p class="qr-modal-subtitle" id="modal-subtitle">Choose QR code or Phone Number to pair your device (Channel <span id="modal-slot-num">1</span> of 5)</p>
+        <p class="qr-modal-subtitle" id="modal-subtitle">Choose QR code or Phone Number to pair your device (Channel <span id="modal-slot-num">1</span> of <%= maxAccounts %>)</p>
       </div>
     </div>
 

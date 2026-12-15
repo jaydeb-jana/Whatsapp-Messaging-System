@@ -37,7 +37,26 @@ async function testMultiAccountSystem() {
     freeDiskMB: 100000
   });
   assert(largeVps.safeMaxAccounts > tinyVps.safeMaxAccounts);
-  console.log(`  ✅ Safe capacity dynamically calculated: ${baileysService.maxAccounts} accounts (Tiny VPS=${tinyVps.safeMaxAccounts}, Large Server=${largeVps.safeMaxAccounts})`);
+
+  // Verify Linux cgroup v2 detection (simulating Render Free Tier: 0.1 vCPU, 512MB RAM)
+  const renderFree = calculateServerCapacity({
+    cgroupReader: (paths) => {
+      const map = {
+        '/sys/fs/cgroup/cpu.max': '10000 100000',
+        '/sys/fs/cgroup/memory.max': String(512 * 1024 * 1024),
+        '/sys/fs/cgroup/memory.current': String(260 * 1024 * 1024)
+      };
+      for (const p of paths) if (map[p]) return map[p];
+      return null;
+    }
+  });
+  assert.strictEqual(renderFree.cpu.cores, 0.1);
+  assert.strictEqual(renderFree.memory.totalMB, 512);
+  assert.strictEqual(renderFree.environment.isCpuCapped, true);
+  assert.strictEqual(renderFree.environment.isMemoryCapped, true);
+  assert.strictEqual(renderFree.safeMaxAccounts, 1);
+
+  console.log(`  ✅ Safe capacity dynamically calculated: ${baileysService.maxAccounts} accounts (Render Free cgroup=${renderFree.safeMaxAccounts}, Tiny VPS=${tinyVps.safeMaxAccounts}, Large Server=${largeVps.safeMaxAccounts})`);
 
   // Test 2: Temporary pairing handshake does NOT persist slot until connected
   console.log('\n[TEST 2] Verifying Temporary Pairing does NOT save slot before connection...');
