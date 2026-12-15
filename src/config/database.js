@@ -49,13 +49,24 @@ async function connectDatabase() {
         const lockFile = path.join(storageDir, 'mongod.lock');
         try {
           if (fs.existsSync(lockFile)) {
-            const stats = fs.statSync(lockFile);
-            if (stats.size === 0) {
+            const pidContent = fs.readFileSync(lockFile, 'utf8').trim();
+            let pidAlive = false;
+            if (pidContent && /^\d+$/.test(pidContent)) {
+              try {
+                process.kill(parseInt(pidContent, 10), 0);
+                pidAlive = true;
+              } catch (e) {
+                pidAlive = false;
+              }
+            }
+            if (!pidAlive) {
               fs.unlinkSync(lockFile);
-              logger.info('Cleaned stale mongod.lock file from previous session.');
+              logger.info('Cleaned stale mongod.lock file from previous unclean shutdown.');
             }
           }
-        } catch (lockErr) {}
+        } catch (lockErr) {
+          // On Windows, unlinkSync throws EBUSY if an active mongod still holds the lock
+        }
 
         logger.info(`Starting persistent embedded MongoDB with WiredTiger storage at ${storageDir}...`);
         const { MongoMemoryServer } = require('mongodb-memory-server');
@@ -63,7 +74,8 @@ async function connectDatabase() {
           instance: {
             dbPath: storageDir,
             storageEngine: 'wiredTiger',
-            dbName: 'whatsapp_platform'
+            dbName: 'whatsapp_platform',
+            launchTimeout: 30000
           }
         });
         const memoryUri = memoryServer.getUri();

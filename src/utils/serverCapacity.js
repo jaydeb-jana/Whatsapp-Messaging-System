@@ -48,8 +48,8 @@ function calculateServerCapacity(overrides = {}) {
   // Blend host capacity (40%) with live available RAM (60%)
   let effectiveSafeRamMB = Math.round(hostingBudgetMB * 0.40 + freeRamMB * 0.60);
 
-  // Apply strict protection on low-memory containers or severe memory pressure
-  if (totalRamMB <= 2048 || freeRamMB < 350) {
+  // Apply strict protection on low-memory containers or severe memory exhaustion
+  if (totalRamMB <= 2048 || freeRamMB < 150) {
     effectiveSafeRamMB = Math.min(effectiveSafeRamMB, Math.max(140, Math.round(freeRamMB * 1.15)));
   }
 
