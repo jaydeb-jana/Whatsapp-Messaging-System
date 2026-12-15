@@ -16,7 +16,7 @@
       </div>
       <div class="banner-desc">
         <% if (connectedCount > 0) { %>
-          Status: <strong style="color: var(--text-accent);" id="banner-status-text">ONLINE</strong> • Multi-device channels are active. You can safely link up to <%= maxAccounts %> accounts on this host.
+          Status: <strong style="color: var(--text-accent);" id="banner-status-text">ONLINE</strong> • Multi-device channels active (Recommended safe capacity: <%= maxAccounts %> accounts).
         <% } else { %>
           Status: <strong style="color: #f87171;" id="banner-status-text">OFFLINE</strong> • Scan a QR code to pair your first account and start sending messages.
         <% } %>
@@ -186,7 +186,7 @@
         WhatsApp Channels
       </h3>
       <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
-        Connect and operate up to <%= maxAccounts %> WhatsApp accounts safely based on your server CPU, RAM, and storage capacity.
+        Link unlimited WhatsApp accounts concurrently (server hardware safe advisory: <%= maxAccounts %> accounts).
       </p>
       <a href="/whatsapp/connect" class="btn btn-primary" style="width: 100%;">
         Manage Accounts &rarr;

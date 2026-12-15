@@ -514,16 +514,20 @@ class MultiAccountBaileysService {
   _highestExistingSlot() {
     let highest = 1;
     for (const session of this.accounts.values()) {
-      if ((session.isAdded || session.isConnected()) && session.slot > highest) {
+      if ((session.isAdded || session.isConnected() || session.status === 'connecting' || session.status === 'reconnecting') && session.slot > highest) {
         highest = session.slot;
       }
     }
     return highest;
   }
 
+  // Advisory Safe Capacity recommended by host hardware (CPU, RAM, Disk)
   get maxAccounts() {
-    const capacity = this.getCapacityInfo();
-    return Math.max(capacity.safeMaxAccounts, this._highestExistingSlot());
+    return this.getCapacityInfo().safeMaxAccounts;
+  }
+
+  _slotPoolSize() {
+    return Math.max(this.maxAccounts, this._highestExistingSlot());
   }
 
   ensureSlot(slotNumber) {
@@ -537,8 +541,8 @@ class MultiAccountBaileysService {
   }
 
   syncCapacitySlots() {
-    const limit = this.maxAccounts;
-    for (let slot = 1; slot <= limit; slot++) {
+    const poolSize = this._slotPoolSize();
+    for (let slot = 1; slot <= poolSize; slot++) {
       this.ensureSlot(slot);
     }
   }
@@ -565,7 +569,7 @@ class MultiAccountBaileysService {
     const match = /^account_(\d+)$/.exec(id);
     if (match) {
       const slot = parseInt(match[1], 10);
-      if (slot <= this.maxAccounts || this.accounts.has(id)) {
+      if (slot >= 1) {
         return this.ensureSlot(slot);
       }
     }
@@ -575,8 +579,8 @@ class MultiAccountBaileysService {
   getAllAccounts() {
     this.syncCapacitySlots();
     const list = [];
-    const limit = this.maxAccounts;
-    for (let slot = 1; slot <= limit; slot++) {
+    const poolSize = this._slotPoolSize();
+    for (let slot = 1; slot <= poolSize; slot++) {
       const session = this.ensureSlot(slot);
       list.push(session.getStatus());
     }
@@ -592,12 +596,18 @@ class MultiAccountBaileysService {
   }
 
   startNewAccountPairing() {
-    const limit = this.maxAccounts;
-    for (let slot = 1; slot <= limit; slot++) {
+    const safeLimit = this.maxAccounts;
+    // Unlimited dynamic slots: no hard block when user adds beyond recommended safe limit
+    for (let slot = 1; slot <= 500; slot++) {
       const session = this.ensureSlot(slot);
       const sessionId = session.sessionId;
       if (session && !session.isAdded && !session.isConnected()) {
-        logger.info(`Starting temporary pairing handshake for ${session.label} (${sessionId})...`);
+        const exceedsSafeLimit = slot > safeLimit;
+        if (exceedsSafeLimit) {
+          logger.warn(`Starting pairing for ${session.label} (${sessionId}) — exceeds recommended safe limit (${safeLimit}).`);
+        } else {
+          logger.info(`Starting temporary pairing handshake for ${session.label} (${sessionId})...`);
+        }
         // Purge any stale session files before pairing handshake
         session.reconnect(true).catch(err => {
           logger.warn(`Pairing initialization warning for ${session.label}:`, err.message);
@@ -606,13 +616,15 @@ class MultiAccountBaileysService {
           success: true,
           slot: session.slot,
           sessionId: session.sessionId,
-          label: session.label
+          label: session.label,
+          exceedsSafeLimit,
+          safeMaxAccounts: safeLimit
         };
       }
     }
     return {
       success: false,
-      error: `Safe server capacity reached (${limit} of ${limit} WhatsApp accounts in use).`
+      error: 'Unable to allocate a new pairing slot.'
     };
   }
 
@@ -634,25 +646,28 @@ class MultiAccountBaileysService {
   }
 
   addAccountSlot() {
-    const limit = this.maxAccounts;
-    for (let slot = 1; slot <= limit; slot++) {
+    const safeLimit = this.maxAccounts;
+    for (let slot = 1; slot <= 500; slot++) {
       const session = this.ensureSlot(slot);
       const sessionId = session.sessionId;
       if (session && !session.isAdded) {
         session.isAdded = true;
-        logger.info(`Added new WhatsApp account slot: ${session.label} (${sessionId})`);
+        const exceedsSafeLimit = slot > safeLimit;
+        logger.info(`Added new WhatsApp account slot: ${session.label} (${sessionId})${exceedsSafeLimit ? ` [Beyond Safe Limit: ${safeLimit}]` : ''}`);
         this.broadcast('whatsapp:account_added', session.getStatus());
         this.broadcast('whatsapp:account_update', session.getStatus());
         return {
           success: true,
           account: session.getStatus(),
+          exceedsSafeLimit,
+          safeMaxAccounts: safeLimit,
           message: `${session.label} added successfully.`
         };
       }
     }
     return {
       success: false,
-      error: `Safe server limit of ${limit} WhatsApp accounts already reached.`
+      error: 'Unable to allocate additional account slot.'
     };
   }
 

@@ -157,6 +157,30 @@ async function testMultiAccountSystem() {
   assert.strictEqual(await hasSavedMongoSession('account_3'), false);
   console.log('  ✅ MongoDB session persistence & graceful shutdown safety verified');
 
+  // Test 9: Verifying Unlimited Account Linking Beyond Advisory Safe Limit
+  console.log('\n[TEST 9] Verifying Unlimited Account Linking beyond advisory safe limit...');
+  const safeLimit = baileysService.maxAccounts;
+  for (let s = 1; s <= safeLimit; s++) {
+    baileysService.ensureSlot(s).isAdded = true;
+  }
+  const extraAdd = baileysService.addAccountSlot();
+  assert.strictEqual(extraAdd.success, true);
+  assert.strictEqual(extraAdd.exceedsSafeLimit, true);
+  assert.strictEqual(extraAdd.account.slot, safeLimit + 1);
+
+  const extraPair = baileysService.startNewAccountPairing();
+  assert.strictEqual(extraPair.success, true);
+  assert.strictEqual(extraPair.exceedsSafeLimit, true);
+  assert.strictEqual(extraPair.slot, safeLimit + 2);
+  await baileysService.cancelPairing(extraPair.sessionId);
+
+  // Clean up test slots
+  for (let s = 1; s <= safeLimit + 2; s++) {
+    const sess = baileysService.ensureSlot(s);
+    sess.isAdded = false;
+  }
+  console.log(`  ✅ Unlimited slots verified: allocated slot #${safeLimit + 1} and pairing #${safeLimit + 2} beyond advisory safe limit (${safeLimit})`);
+
   await disconnectDatabase();
 
   console.log('\n--- 🎉 ALL DYNAMIC PLUS (+) & CONDITIONAL PERSISTENCE TESTS PASSED! ---\n');

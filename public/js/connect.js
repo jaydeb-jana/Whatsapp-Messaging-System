@@ -72,11 +72,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // Open Pairing Modal (Used for + Add Account)
   window.openPairingModal = async () => {
     try {
-      if (cardAddButton && cardAddButton.classList.contains('disabled')) {
-        if (window.showToast) window.showToast(`Safe server capacity (${maxAccounts} WhatsApp accounts) already in use.`, 'warn');
-        return;
-      }
-
       if (window.showToast) window.showToast('Starting pairing session...', 'info');
 
       const res = await fetch('/api/whatsapp/accounts/start-pairing', {
@@ -90,6 +85,10 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
+      if (data.exceedsSafeLimit && window.showToast) {
+        window.showToast(`Advisory: Channel #${data.slot} exceeds the recommended safe limit (${data.safeMaxAccounts}) for this server. Continuing...`, 'warn');
+      }
+
       pendingPairingSessionId = data.sessionId;
       pendingPairingSlot = data.slot;
       isReconnectMode = false;
@@ -97,7 +96,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // Reset Modal Views
       if (modalTitle) modalTitle.textContent = 'Link New WhatsApp Account';
-      if (modalSubtitle) modalSubtitle.textContent = `Choose QR code or Phone Number to pair your device (Channel ${data.slot} of ${maxAccounts})`;
+      if (modalSubtitle) {
+        modalSubtitle.textContent = data.exceedsSafeLimit
+          ? `Choose QR code or Phone Number (Channel #${data.slot} • Safe Advisory: ${data.safeMaxAccounts})`
+          : `Choose QR code or Phone Number to pair your device (Channel ${data.slot} • ${maxAccounts} Safe)`;
+      }
       if (modalSlotNum) modalSlotNum.textContent = data.slot;
 
       // Reset to default QR tab
@@ -521,10 +524,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const safeMaxText = document.getElementById('safe-max-text');
-        if (safeMaxText) safeMaxText.textContent = `${maxAccounts} WhatsApp accounts`;
+        if (safeMaxText) safeMaxText.textContent = `${maxAccounts} ${maxAccounts === 1 ? 'account' : 'accounts'}`;
 
         if (connectedCountPill) {
           connectedCountPill.textContent = `${data.connectedCount} / ${maxAccounts} Safe`;
+          connectedCountPill.style.color = data.connectedCount > maxAccounts ? '#fbbf24' : 'var(--text-accent)';
         }
 
         if (data.serverCapacity) {
@@ -569,27 +573,23 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const addedCount = data.addedAccounts ? data.addedAccounts.length : 0;
-        const isMax = addedCount >= maxAccounts;
+        const aboveSafe = addedCount >= maxAccounts;
 
+        // Never disable Add Account buttons: safe limit is strictly advisory
         if (btnQuickAdd) {
-          btnQuickAdd.disabled = isMax;
-          btnQuickAdd.style.opacity = isMax ? '0.45' : '1';
+          btnQuickAdd.disabled = false;
+          btnQuickAdd.style.opacity = '1';
         }
-
         if (cardAddButton) {
-          if (isMax) {
-            cardAddButton.classList.add('disabled');
-          } else {
-            cardAddButton.classList.remove('disabled');
-          }
+          cardAddButton.classList.remove('disabled');
         }
         if (addCardTitle) {
-          addCardTitle.textContent = isMax ? 'Max Slots Reached' : '+ Add Account';
+          addCardTitle.textContent = '+ Add Account';
         }
         if (addCardSubtitle) {
-          addCardSubtitle.textContent = isMax
-            ? `${maxAccounts} of ${maxAccounts} safe slots in use`
-            : `Link another number (${addedCount}/${maxAccounts} Safe)`;
+          addCardSubtitle.textContent = aboveSafe
+            ? `${addedCount} linked (Safe Advisory: ${maxAccounts}) • Add more`
+            : `Link another number (${addedCount} / ${maxAccounts} Safe)`;
         }
 
         if (forceRefresh && window.showToast) {
