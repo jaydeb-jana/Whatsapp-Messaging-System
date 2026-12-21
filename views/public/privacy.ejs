@@ -1,0 +1,84 @@
+<style>
+  .legal-wrap {
+    max-width: 840px;
+    margin: 3rem auto 1rem;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 2.5rem;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  }
+  .legal-wrap h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 0.5rem;
+  }
+  .legal-meta {
+    font-size: 0.84rem;
+    color: #64748b;
+    padding-bottom: 1.5rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .legal-wrap h2 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 1.5rem 0 0.5rem;
+  }
+  .legal-wrap p, .legal-wrap li {
+    font-size: 0.92rem;
+    color: #475569;
+    line-height: 1.75;
+  }
+  .legal-wrap ul {
+    margin: 0.5rem 0 0.75rem 1.25rem;
+  }
+  @media (max-width: 600px) {
+    .legal-wrap {
+      padding: 1.5rem 1.25rem;
+      margin: 1.5rem 1rem;
+    }
+  }
+</style>
+
+<div class="pub-container">
+  <article class="legal-wrap">
+    <h1>Privacy Policy</h1>
+    <div class="legal-meta">
+      Effective Date: <%= new Date().getFullYear() %> &bull; Platform: <strong><%= appName %></strong>
+    </div>
+
+    <p>
+      This Privacy Policy explains how <strong><%= appName %></strong> collects, processes, and protects operational data within this private enterprise messaging gateway.
+    </p>
+
+    <h2>1. Private Self-Hosted Scope</h2>
+    <p>
+      This application is a private, administrator-controlled software gateway. We do not sell, rent, or distribute user data to third-party advertisers, data brokers, or external analytics networks.
+    </p>
+
+    <h2>2. Data Processed</h2>
+    <ul>
+      <li><strong>Authentication Cookies:</strong> Strictly necessary HTTP-only session cookies used solely to verify operator PIN sessions and protect private endpoints from unauthorized access.</li>
+      <li><strong>Transactional Message Logs:</strong> Delivery timestamps, recipient routing metadata, and delivery status records stored in the operator's dedicated MongoDB database for auditing and troubleshooting.</li>
+      <li><strong>Device Session Keys:</strong> Multi-device cryptographic keys stored securely in encrypted storage/database solely to maintain active authorized messaging channels.</li>
+    </ul>
+
+    <h2>3. Data Protection &amp; Access Control</h2>
+    <p>
+      All administrative views and API endpoints require verified operator PIN authentication. Session cookies expire automatically when the browser session closes, and sensitive identifiers can be masked on-screen via the built-in Privacy Mode toggle.
+    </p>
+
+    <h2>4. Data Retention &amp; Removal</h2>
+    <p>
+      Authorized operators may disconnect or permanently purge any linked account and its session credentials at any time from the management console.
+    </p>
+
+    <h2>5. Independent Software Notice</h2>
+    <p>
+      <%= appName %> is an independent enterprise software platform and is not affiliated with, sponsored by, or officially connected to WhatsApp Inc. or Meta Platforms, Inc.
+    </p>
+  </article>
+</div>

@@ -1,0 +1,75 @@
+<style>
+  .legal-wrap {
+    max-width: 840px;
+    margin: 3rem auto 1rem;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 2.5rem;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  }
+  .legal-wrap h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 0.5rem;
+  }
+  .legal-meta {
+    font-size: 0.84rem;
+    color: #64748b;
+    padding-bottom: 1.5rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .legal-wrap h2 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 1.5rem 0 0.5rem;
+  }
+  .legal-wrap p, .legal-wrap li {
+    font-size: 0.92rem;
+    color: #475569;
+    line-height: 1.75;
+  }
+  .legal-wrap ul {
+    margin: 0.5rem 0 0.75rem 1.25rem;
+  }
+  @media (max-width: 600px) {
+    .legal-wrap {
+      padding: 1.5rem 1.25rem;
+      margin: 1.5rem 1rem;
+    }
+  }
+</style>
+
+<div class="pub-container">
+  <article class="legal-wrap">
+    <h1>Terms of Service &amp; Acceptable Use</h1>
+    <div class="legal-meta">
+      Last Updated: <%= new Date().getFullYear() %> &bull; Platform: <strong><%= appName %></strong>
+    </div>
+
+    <h2>1. Authorized Access Only</h2>
+    <p>
+      Access to the <strong><%= appName %></strong> operator console and REST APIs is strictly restricted to authorized administrators and internal systems possessing valid security credentials.
+    </p>
+
+    <h2>2. Acceptable Use Policy</h2>
+    <ul>
+      <li>Use this gateway strictly for legitimate transactional alerts, customer support notifications, and opted-in business communications.</li>
+      <li>Do not use the service for unsolicited bulk spam, phishing, malware distribution, deceptive impersonation, or unlawful activity.</li>
+      <li>Comply with all applicable telecommunications, privacy, and anti-spam laws in your jurisdiction.</li>
+    </ul>
+
+    <h2>3. Rate Limiting &amp; Service Integrity</h2>
+    <p>
+      Built-in rate limiting and idempotency protections safeguard system stability and prevent duplicate automated dispatches.
+    </p>
+
+    <h2>4. Limitation of Liability</h2>
+    <p>
+      This software is provided for authorized internal business operations. Operators remain solely responsible for safeguarding their security PIN, API headers, and connected device credentials.
+    </p>
+  </article>
+</div>

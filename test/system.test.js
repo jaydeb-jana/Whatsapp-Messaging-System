@@ -137,10 +137,11 @@ async function runTests() {
   assert(connectRes.body.includes('Scan QR Code') || connectRes.body.includes('WhatsApp Multi-Account Manager'));
   console.log('  ✅ GET /whatsapp/connect rendered 200 OK');
 
-  // Test GET /messages/send (Redirects to /whatsapp/connect since web composer is removed)
+  // Test GET /messages/send (Renders Live Chat & Send Message workspace)
   const sendRes = await fetchEndpoint('/messages/send');
-  assert.strictEqual(sendRes.status, 302);
-  console.log('  ✅ GET /messages/send cleanly redirected 302 to /whatsapp/connect');
+  assert.strictEqual(sendRes.status, 200);
+  assert(sendRes.body.includes('New Chat') && sendRes.body.includes('chat-workspace'));
+  console.log('  ✅ GET /messages/send rendered 200 OK with Live Chat workspace');
 
   // Test GET /docs
   const docsRes = await fetchEndpoint('/docs');

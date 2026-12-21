@@ -40,7 +40,14 @@
       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
       </svg>
-      <span>Manage Accounts (<%= typeof maxAccounts !== 'undefined' ? maxAccounts : 'Safe' %> Safe)</span>
+      <span>Manage Accounts</span>
+    </a>
+
+    <a href="/messages/send" class="nav-link <%= (currentPath === '/messages/send' || currentPath === '/messages/chat') ? 'active' : '' %>">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+      </svg>
+      <span>Send Message</span>
     </a>
 
     <a href="/messages/history" class="nav-link <%= currentPath === '/messages/history' ? 'active' : '' %>">
@@ -57,7 +64,7 @@
       <span>Documentation</span>
     </a>
 
-    <a href="/auth/logout" onclick="sessionStorage.removeItem('pin_tab_session');" class="nav-link" style="color: #fca5a5;">
+    <a href="/auth/logout" onclick="sessionStorage.removeItem('pin_tab_session');" class="nav-link" style="color: #dc2626;">
       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
       </svg>
@@ -65,8 +72,8 @@
     </a>
 
     <div class="nav-section-title" style="margin-top: 1rem;">System & Engine</div>
-    <div style="padding: 0.6rem 0.85rem; font-size: 0.78rem; color: var(--text-muted); background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--border-subtle); line-height: 1.6;">
-      <div><strong>Engine:</strong> Baileys v7</div>
+    <div style="padding: 0.6rem 0.85rem; font-size: 0.78rem; color: var(--text-muted); background: var(--bg-main); border-radius: var(--radius-md); border: 1px solid var(--border-color); line-height: 1.6;">
+      <div><strong>Engine:</strong> Multi-Device Gateway</div>
       <div><strong>Storage:</strong> Database Persistent</div>
       <div><strong>Database:</strong> MongoDB (WiredTiger)</div>
     </div>

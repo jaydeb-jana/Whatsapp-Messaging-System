@@ -48,12 +48,29 @@ async function testPinAuth() {
     });
   };
 
-  // Test 2: Unauthenticated visit to / should redirect to /auth/pin
-  console.log('\n[TEST 2] Verifying unauthenticated redirection to /auth/pin...');
-  const unauthRes = await request('/');
-  assert.strictEqual(unauthRes.status, 302);
-  assert.strictEqual(unauthRes.headers.location, '/auth/pin');
-  console.log('  ✅ Unauthenticated request correctly redirected to /auth/pin (302)');
+  // Test 2: Unauthenticated visit to / should redirect directly to /auth/pin
+  console.log('\n[TEST 2] Verifying direct redirection to /auth/pin & private route protection...');
+  const unauthHomeRes = await request('/');
+  assert.strictEqual(unauthHomeRes.status, 302);
+  assert.strictEqual(unauthHomeRes.headers.location, '/auth/pin');
+  assert((unauthHomeRes.headers['x-robots-tag'] || '').includes('noindex'));
+  console.log('  ✅ Unauthenticated / redirected directly to /auth/pin (302) with noindex header');
+
+  const robotsRes = await request('/robots.txt');
+  assert.strictEqual(robotsRes.status, 200);
+  assert(robotsRes.body.includes('Disallow: /auth/'));
+  console.log('  ✅ /robots.txt rendered cleanly (200 OK)');
+
+  for (const pubPath of ['/privacy', '/terms', '/security']) {
+    const pubRes = await request(pubPath);
+    assert.strictEqual(pubRes.status, 200);
+  }
+  console.log('  ✅ /privacy, /terms, /security rendered cleanly (200 OK)');
+
+  const unauthDashRes = await request('/dashboard');
+  assert.strictEqual(unauthDashRes.status, 302);
+  assert.strictEqual(unauthDashRes.headers.location, '/auth/pin');
+  console.log('  ✅ Unauthenticated /dashboard redirected to /auth/pin (302)');
 
   const unauthDocsRes = await request('/docs');
   assert.strictEqual(unauthDocsRes.status, 302);
@@ -78,13 +95,14 @@ async function testPinAuth() {
   assert.strictEqual(headerAuthJson.success, true);
   console.log('  ✅ API accessible (200 OK) with x-api-pin header');
 
-  // Test 4: Visit /auth/pin returns 200 OK
+  // Test 4: Visit /auth/pin returns 200 OK with noindex header
   console.log('\n[TEST 4] Verifying PIN entry page rendering...');
   const pinPageRes = await request('/auth/pin');
   assert.strictEqual(pinPageRes.status, 200);
   assert(pinPageRes.body.includes('Security PIN Lock'));
   assert(pinPageRes.body.includes('keypad-btn'));
-  console.log('  ✅ PIN entry lock screen rendered 200 OK with keypad');
+  assert((pinPageRes.headers['x-robots-tag'] || '').includes('noindex'));
+  console.log('  ✅ PIN entry lock screen rendered 200 OK with keypad and X-Robots-Tag: noindex');
 
   // Test 5: Submit wrong PIN via POST /auth/pin
   console.log('\n[TEST 5] Verifying incorrect PIN rejection...');

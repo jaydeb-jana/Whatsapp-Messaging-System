@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><%= title || 'Security PIN Lock' %> | WhatsFlow Pro</title>
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <title><%= title || 'Security PIN Lock' %> | <%= appName %></title>
   <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
-  <link rel="stylesheet" href="/css/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -18,144 +18,81 @@
 
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #06090f;
+      background-color: #f1f5f9;
+      background-image:
+        radial-gradient(at 15% 15%, rgba(5, 150, 105, 0.08) 0px, transparent 50%),
+        radial-gradient(at 85% 85%, rgba(37, 99, 235, 0.06) 0px, transparent 50%);
       min-height: 100vh;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 1.5rem;
-      position: relative;
-      overflow-x: hidden;
-      color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Ambient Aurora Glow Background Elements */
-    .aurora-bg {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
+    .pin-shell {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.25rem;
     }
 
-    .aurora-orb-1 {
-      position: absolute;
-      top: -15%;
-      left: 20%;
-      width: 550px;
-      height: 550px;
-      background: radial-gradient(circle, rgba(16, 185, 129, 0.18) 0%, rgba(16, 185, 129, 0.03) 60%, transparent 75%);
-      filter: blur(60px);
-      border-radius: 50%;
-      animation: floatOrb 12s ease-in-out infinite alternate;
-    }
-
-    .aurora-orb-2 {
-      position: absolute;
-      bottom: -15%;
-      right: 15%;
-      width: 600px;
-      height: 600px;
-      background: radial-gradient(circle, rgba(6, 182, 212, 0.12) 0%, rgba(59, 130, 246, 0.04) 60%, transparent 75%);
-      filter: blur(80px);
-      border-radius: 50%;
-      animation: floatOrb 16s ease-in-out infinite alternate-reverse;
-    }
-
-    .dot-grid {
-      position: absolute;
-      inset: 0;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
-      background-size: 28px 28px;
-      mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 1) 40%, transparent 80%);
-      -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 1) 40%, transparent 80%);
-    }
-
-    @keyframes floatOrb {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(40px, 30px) scale(1.08); }
-    }
-
-    /* Main Glassmorphic Security Card */
+    /* Main Corporate White Security Card */
     .pin-card {
       position: relative;
-      z-index: 10;
-      background: rgba(13, 20, 34, 0.75);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 28px;
-      padding: 2.75rem 2.25rem 2.25rem;
-      max-width: 440px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 22px;
+      padding: 2.35rem 2rem 2rem;
       width: 100%;
-      box-shadow: 
-        0 25px 60px -15px rgba(0, 0, 0, 0.8),
-        0 0 40px rgba(16, 185, 129, 0.12),
-        inset 0 1px 0 rgba(255, 255, 255, 0.15);
-      backdrop-filter: blur(28px);
-      -webkit-backdrop-filter: blur(28px);
+      box-shadow:
+        0 20px 45px -15px rgba(15, 23, 42, 0.1),
+        0 4px 12px -2px rgba(15, 23, 42, 0.04);
       text-align: center;
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
     }
 
-    /* Glowing Top Rim */
-    .card-top-glow {
+    .card-top-accent {
       position: absolute;
       top: 0;
-      left: 15%;
-      right: 15%;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, #10b981, #38bdf8, transparent);
-      box-shadow: 0 0 15px #10b981;
+      left: 24px;
+      right: 24px;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: linear-gradient(90deg, #059669, #0d9488, #2563eb);
     }
 
-    /* Logo & Icon Badge */
     .brand-icon-wrapper {
-      position: relative;
-      width: 76px;
-      height: 76px;
-      margin: 0 auto 1.5rem;
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 1.15rem;
+      border-radius: 16px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #059669;
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-
-    .brand-icon-bg {
-      position: absolute;
-      inset: 0;
-      border-radius: 22px;
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25) 0%, rgba(5, 150, 105, 0.1) 100%);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.35);
-      transform: rotate(-3deg);
-      transition: transform 0.3s ease;
-    }
-
-    .brand-icon-wrapper:hover .brand-icon-bg {
-      transform: rotate(0deg) scale(1.05);
-    }
-
-    .brand-icon {
-      position: relative;
-      z-index: 2;
-      color: #34d399;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.12);
     }
 
     .security-badge {
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
-      padding: 0.3rem 0.85rem;
+      padding: 0.28rem 0.8rem;
       border-radius: 9999px;
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.25);
-      color: #34d399;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #334155;
       font-size: 0.72rem;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
-      margin-bottom: 0.85rem;
+      margin-bottom: 0.75rem;
     }
 
     .security-badge-dot {
@@ -163,59 +100,50 @@
       height: 6px;
       border-radius: 50%;
       background-color: #10b981;
-      box-shadow: 0 0 8px #10b981;
-      animation: blink 2s infinite;
-    }
-
-    @keyframes blink {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.85); }
     }
 
     .pin-title {
-      font-size: 1.65rem;
+      font-size: 1.55rem;
       font-weight: 800;
-      color: #ffffff;
-      letter-spacing: -0.03em;
+      color: #0f172a;
+      letter-spacing: -0.02em;
       margin-bottom: 0.35rem;
       line-height: 1.2;
     }
 
     .pin-desc {
       font-size: 0.88rem;
-      color: #94a3b8;
-      margin-bottom: 1.85rem;
+      color: #64748b;
+      margin-bottom: 1.65rem;
       line-height: 1.5;
     }
 
     .pin-desc strong {
-      color: #e2e8f0;
+      color: #0f172a;
     }
 
     /* 6-Digit PIN Boxes */
     .pin-boxes {
       display: flex;
       justify-content: center;
-      gap: 0.75rem;
-      margin-bottom: 1.75rem;
+      gap: 0.65rem;
+      margin-bottom: 1.55rem;
     }
 
     .pin-box {
       width: 48px;
-      height: 58px;
-      background: rgba(15, 23, 42, 0.75);
-      border: 1.5px solid rgba(255, 255, 255, 0.1);
-      border-radius: 14px;
-      color: #ffffff;
+      height: 56px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      color: #0f172a;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 1.75rem;
+      font-size: 1.7rem;
       font-weight: 700;
       text-align: center;
       outline: none;
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+      transition: all 0.18s ease;
       -moz-appearance: textfield;
-      position: relative;
       cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
@@ -230,39 +158,36 @@
 
     .pin-box:focus,
     .pin-box.active {
-      border-color: #10b981;
-      background: rgba(16, 185, 129, 0.08);
-      box-shadow: 
-        0 0 0 3px rgba(16, 185, 129, 0.25),
-        0 4px 12px rgba(16, 185, 129, 0.2);
-      transform: translateY(-2px);
+      border-color: #059669;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18);
+      transform: translateY(-1px);
     }
 
     .pin-box.filled {
-      border-color: rgba(16, 185, 129, 0.5);
-      background: rgba(15, 23, 42, 0.9);
-      color: #34d399;
-      box-shadow: 0 0 15px rgba(16, 185, 129, 0.15);
+      border-color: #059669;
+      background: #ecfdf5;
+      color: #047857;
     }
 
-    /* Keypad Grid (Sleek Apple/Fintech Aesthetic) */
+    /* Keypad Grid */
     .keypad-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 0.75rem;
-      max-width: 320px;
-      margin: 0 auto 1.5rem;
+      gap: 0.65rem;
+      max-width: 310px;
+      margin: 0 auto 1.4rem;
     }
 
     .keypad-btn {
-      background: rgba(22, 32, 50, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      border-radius: 16px;
-      color: #f8fafc;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      color: #0f172a;
       font-family: inherit;
-      padding: 0.75rem 0.5rem;
+      padding: 0.72rem 0.5rem;
       cursor: pointer;
-      transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: all 0.14s ease;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -270,157 +195,153 @@
       user-select: none;
       -webkit-user-select: none;
       touch-action: manipulation;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
 
     .keypad-btn:hover {
-      background: rgba(30, 41, 65, 0.9);
-      border-color: rgba(255, 255, 255, 0.18);
-      transform: translateY(-1px);
-      box-shadow: 0 6px 14px -2px rgba(0, 0, 0, 0.3);
+      background: #ffffff;
+      border-color: #cbd5e1;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.06);
     }
 
     .keypad-btn:active {
-      transform: scale(0.95);
-      background: #10b981;
-      border-color: #10b981;
-      color: #06090f;
+      transform: scale(0.96);
+      background: #059669;
+      border-color: #059669;
+      color: #ffffff;
     }
 
     .keypad-btn:active .keypad-sub {
-      color: rgba(6, 9, 15, 0.8);
+      color: rgba(255, 255, 255, 0.85);
     }
 
     .keypad-num {
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 700;
       line-height: 1.1;
     }
 
     .keypad-sub {
-      font-size: 0.62rem;
+      font-size: 0.6rem;
       font-weight: 600;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
       color: #64748b;
-      margin-top: 0.15rem;
+      margin-top: 0.12rem;
     }
 
     .keypad-btn.action-btn {
       font-size: 0.82rem;
-      color: #94a3b8;
+      color: #475569;
       font-weight: 600;
-      background: rgba(15, 23, 42, 0.5);
+      background: #f1f5f9;
     }
 
     .keypad-btn.action-btn:hover {
-      color: #f1f5f9;
-      background: rgba(22, 32, 50, 0.8);
+      color: #0f172a;
+      background: #e2e8f0;
     }
 
     /* Submit Button */
     .btn-unlock {
       width: 100%;
-      padding: 0.95rem;
-      border-radius: 16px;
-      font-size: 0.95rem;
+      padding: 0.9rem;
+      border-radius: 12px;
+      font-size: 0.94rem;
       font-weight: 700;
-      letter-spacing: 0.01em;
-      color: #06090f;
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      background: #0f172a;
+      border: 1px solid #0f172a;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.65rem;
-      box-shadow: 
-        0 4px 15px rgba(16, 185, 129, 0.4),
-        inset 0 1px 0 rgba(255, 255, 255, 0.3);
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      gap: 0.55rem;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+      transition: all 0.18s ease;
     }
 
     .btn-unlock:hover {
-      transform: translateY(-2px);
-      box-shadow: 
-        0 8px 25px rgba(16, 185, 129, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.4);
-      background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
-    }
-
-    .btn-unlock:active {
-      transform: translateY(0);
+      background: #1e293b;
+      transform: translateY(-1px);
     }
 
     .btn-unlock:disabled {
-      opacity: 0.6;
+      opacity: 0.65;
       cursor: not-allowed;
       transform: none;
     }
 
+    /* Spinner */
+    .qr-spinner {
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
     /* Error Alert */
     .error-banner {
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      color: #fca5a5;
-      padding: 0.75rem 1rem;
-      border-radius: 12px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      margin-bottom: 1.35rem;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      padding: 0.72rem 1rem;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
       display: none;
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
-      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);
     }
 
     .shake {
-      animation: shakeAnim 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      animation: shakeAnim 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
     }
 
     @keyframes shakeAnim {
       10%, 90% { transform: translate3d(-2px, 0, 0); }
       20%, 80% { transform: translate3d(4px, 0, 0); }
-      30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
-      40%, 60% { transform: translate3d(6px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-5px, 0, 0); }
+      40%, 60% { transform: translate3d(5px, 0, 0); }
     }
 
-    /* Footer Meta */
-    .card-footer-meta {
-      margin-top: 1.75rem;
-      padding-top: 1.25rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    .pin-legal-footer {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      font-size: 0.74rem;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
       color: #64748b;
     }
 
-    .env-tag {
-      font-family: 'JetBrains Mono', monospace;
-      color: #38bdf8;
-      background: rgba(56, 189, 248, 0.1);
-      padding: 0.2rem 0.5rem;
-      border-radius: 6px;
-      border: 1px solid rgba(56, 189, 248, 0.2);
+    .pin-legal-footer a {
+      color: #475569;
+      text-decoration: none;
+      font-weight: 600;
     }
 
-    /* Responsive */
+    .pin-legal-footer a:hover {
+      color: #059669;
+    }
+
     @media (max-width: 480px) {
       .pin-card {
-        padding: 2rem 1.25rem 1.75rem;
-        border-radius: 22px;
+        padding: 2rem 1.25rem 1.65rem;
+        border-radius: 18px;
       }
       .pin-boxes {
-        gap: 0.5rem;
+        gap: 0.45rem;
       }
       .pin-box {
         width: 42px;
-        height: 52px;
-        font-size: 1.5rem;
+        height: 50px;
+        font-size: 1.45rem;
         border-radius: 10px;
       }
       .keypad-grid {
@@ -434,139 +355,136 @@
       }
       .pin-box {
         width: 36px;
-        height: 48px;
-        font-size: 1.3rem;
+        height: 46px;
+        font-size: 1.25rem;
         border-radius: 9px;
       }
       .keypad-btn {
-        padding: 0.65rem 0.35rem;
+        padding: 0.62rem 0.35rem;
       }
       .keypad-num {
-        font-size: 1.2rem;
+        font-size: 1.15rem;
       }
     }
   </style>
 </head>
 <body>
-  <!-- Ambient Aurora Glow Canvas -->
-  <div class="aurora-bg">
-    <div class="aurora-orb-1"></div>
-    <div class="aurora-orb-2"></div>
-    <div class="dot-grid"></div>
-  </div>
+  <div class="pin-shell">
+    <!-- Central Corporate White Security Card -->
+    <div class="pin-card" id="pin-card">
+      <div class="card-top-accent"></div>
 
-  <!-- Central Glass Security Card -->
-  <div class="pin-card" id="pin-card">
-    <div class="card-top-glow"></div>
-
-    <!-- Animated Security Icon -->
-    <div class="brand-icon-wrapper">
-      <div class="brand-icon-bg"></div>
-      <div class="brand-icon">
-        <svg width="36" height="36" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+      <div class="brand-icon-wrapper">
+        <svg width="30" height="30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
         </svg>
       </div>
-    </div>
 
-    <!-- Clearance Badge -->
-    <div class="security-badge">
-      <span class="security-badge-dot"></span>
-      <span>Enterprise Authentication</span>
-    </div>
-
-    <h1 class="pin-title">Security PIN Lock</h1>
-    <p class="pin-desc">
-      Enter the <strong><%= expectedLength %>-digit security PIN</strong> to access the workspace.
-    </p>
-
-    <!-- Error Alert Banner -->
-    <div class="error-banner" id="error-banner" style="<%= error ? 'display:flex;' : 'display:none;' %>">
-      <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-      </svg>
-      <span id="error-text"><%= error || '' %></span>
-    </div>
-
-    <form id="pin-form" method="POST" action="/auth/pin">
-      <input type="hidden" name="pin" id="full-pin-input">
-
-      <!-- 6-digit input boxes -->
-      <div class="pin-boxes" id="pin-boxes-container">
-        <% for(let i = 0; i < expectedLength; i++) { %>
-          <input
-            type="password"
-            inputmode="none"
-            readonly
-            class="pin-box <%= i === 0 ? 'active' : '' %>"
-            data-index="<%= i %>"
-            autocomplete="off"
-            aria-label="Digit <%= i + 1 %>"
-            tabindex="-1"
-          >
-        <% } %>
+      <div class="security-badge">
+        <span class="security-badge-dot"></span>
+        <span>Private Operator Console</span>
       </div>
 
-      <!-- Touch Keypad with Apple-style secondary letters -->
-      <div class="keypad-grid">
-        <button type="button" class="keypad-btn" data-key="1">
-          <span class="keypad-num">1</span>
-          <span class="keypad-sub">&nbsp;</span>
-        </button>
-        <button type="button" class="keypad-btn" data-key="2">
-          <span class="keypad-num">2</span>
-          <span class="keypad-sub">ABC</span>
-        </button>
-        <button type="button" class="keypad-btn" data-key="3">
-          <span class="keypad-num">3</span>
-          <span class="keypad-sub">DEF</span>
-        </button>
-        <button type="button" class="keypad-btn" data-key="4">
-          <span class="keypad-num">4</span>
-          <span class="keypad-sub">GHI</span>
-        </button>
-        <button type="button" class="keypad-btn" data-key="5">
-          <span class="keypad-num">5</span>
-          <span class="keypad-sub">JKL</span>
-        </button>
-        <button type="button" class="keypad-btn" data-key="6">
-          <span class="keypad-num">6</span>
-          <span class="keypad-sub">MNO</span>
-        </button>
-        <button type="button" class="keypad-btn" data-key="7">
-          <span class="keypad-num">7</span>
-          <span class="keypad-sub">PQRS</span>
-        </button>
-        <button type="button" class="keypad-btn" data-key="8">
-          <span class="keypad-num">8</span>
-          <span class="keypad-sub">TUV</span>
-        </button>
-        <button type="button" class="keypad-btn" data-key="9">
-          <span class="keypad-num">9</span>
-          <span class="keypad-sub">WXYZ</span>
-        </button>
-        <button type="button" class="keypad-btn action-btn" id="btn-clear" title="Clear all digits">
-          Clear
-        </button>
-        <button type="button" class="keypad-btn" data-key="0">
-          <span class="keypad-num">0</span>
-          <span class="keypad-sub">+</span>
-        </button>
-        <button type="button" class="keypad-btn action-btn" id="btn-backspace" title="Delete previous digit">
-          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6-7h12a2 2 0 012 2v10a2 2 0 01-2 2H9l-6-7z"/>
+      <h1 class="pin-title">Security PIN Lock</h1>
+      <p class="pin-desc">
+        Enter your <strong><%= expectedLength %>-digit security PIN</strong> to open the <%= appName %> workspace.
+      </p>
+
+      <!-- Error Alert Banner -->
+      <div class="error-banner" id="error-banner" style="<%= error ? 'display:flex;' : 'display:none;' %>">
+        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span id="error-text"><%= error || '' %></span>
+      </div>
+
+      <form id="pin-form" method="POST" action="/auth/pin">
+        <input type="hidden" name="pin" id="full-pin-input">
+
+        <!-- 6-digit input boxes (readonly + inputmode="none" prevents mobile virtual keyboard) -->
+        <div class="pin-boxes" id="pin-boxes-container">
+          <% for(let i = 0; i < expectedLength; i++) { %>
+            <input
+              type="password"
+              inputmode="none"
+              readonly
+              class="pin-box <%= i === 0 ? 'active' : '' %>"
+              data-index="<%= i %>"
+              autocomplete="off"
+              aria-label="Digit <%= i + 1 %>"
+              tabindex="-1"
+            >
+          <% } %>
+        </div>
+
+        <!-- Touch Keypad -->
+        <div class="keypad-grid">
+          <button type="button" class="keypad-btn" data-key="1">
+            <span class="keypad-num">1</span>
+            <span class="keypad-sub">&nbsp;</span>
+          </button>
+          <button type="button" class="keypad-btn" data-key="2">
+            <span class="keypad-num">2</span>
+            <span class="keypad-sub">ABC</span>
+          </button>
+          <button type="button" class="keypad-btn" data-key="3">
+            <span class="keypad-num">3</span>
+            <span class="keypad-sub">DEF</span>
+          </button>
+          <button type="button" class="keypad-btn" data-key="4">
+            <span class="keypad-num">4</span>
+            <span class="keypad-sub">GHI</span>
+          </button>
+          <button type="button" class="keypad-btn" data-key="5">
+            <span class="keypad-num">5</span>
+            <span class="keypad-sub">JKL</span>
+          </button>
+          <button type="button" class="keypad-btn" data-key="6">
+            <span class="keypad-num">6</span>
+            <span class="keypad-sub">MNO</span>
+          </button>
+          <button type="button" class="keypad-btn" data-key="7">
+            <span class="keypad-num">7</span>
+            <span class="keypad-sub">PQRS</span>
+          </button>
+          <button type="button" class="keypad-btn" data-key="8">
+            <span class="keypad-num">8</span>
+            <span class="keypad-sub">TUV</span>
+          </button>
+          <button type="button" class="keypad-btn" data-key="9">
+            <span class="keypad-num">9</span>
+            <span class="keypad-sub">WXYZ</span>
+          </button>
+          <button type="button" class="keypad-btn action-btn" id="btn-clear" title="Clear all digits">
+            Clear
+          </button>
+          <button type="button" class="keypad-btn" data-key="0">
+            <span class="keypad-num">0</span>
+            <span class="keypad-sub">+</span>
+          </button>
+          <button type="button" class="keypad-btn action-btn" id="btn-backspace" title="Delete previous digit">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6-7h12a2 2 0 012 2v10a2 2 0 01-2 2H9l-6-7z"/>
+            </svg>
+          </button>
+        </div>
+
+        <button type="submit" class="btn-unlock" id="btn-unlock">
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/>
           </svg>
+          <span>Unlock Workspace</span>
         </button>
-      </div>
+      </form>
+    </div>
 
-      <!-- Unlock Action Button -->
-      <button type="submit" class="btn-unlock" id="btn-unlock">
-        <svg width="19" height="19" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/>
-        </svg>
-        <span>Unlock Platform</span>
-      </button>
-    </form>
+    <div class="pin-legal-footer">
+      <a href="/privacy">Privacy Policy</a>
+      <span>&bull;</span>
+      <a href="/terms">Terms of Service</a>
+      <span>&bull;</span>
+      <a href="/security">Security</a>
+    </div>
   </div>
 
   <script>
@@ -615,7 +533,7 @@
         errorText.textContent = msg;
         errorBanner.style.display = 'flex';
         pinCard.classList.remove('shake');
-        void pinCard.offsetWidth; // trigger reflow
+        void pinCard.offsetWidth;
         pinCard.classList.add('shake');
       }
 
@@ -664,7 +582,6 @@
         updateFullPinInput();
       }
 
-      // Allow clicking on a pin box to clear from that position without triggering mobile keyboard
       pinBoxes.forEach((box, idx) => {
         box.addEventListener('click', (e) => {
           e.preventDefault();
@@ -676,13 +593,11 @@
           updateFullPinInput();
         });
 
-        // Prevent touch from focusing or triggering software keyboard
         box.addEventListener('focus', () => {
           box.blur();
         });
       });
 
-      // Keypad button click
       keypadBtns.forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.preventDefault();
@@ -693,7 +608,6 @@
         });
       });
 
-      // Backspace button click
       if (btnBackspace) {
         btnBackspace.addEventListener('click', (e) => {
           e.preventDefault();
@@ -701,7 +615,6 @@
         });
       }
 
-      // Clear button click
       if (btnClear) {
         btnClear.addEventListener('click', (e) => {
           e.preventDefault();
@@ -709,7 +622,6 @@
         });
       }
 
-      // Physical keyboard support for desktop users
       document.addEventListener('keydown', (e) => {
         if (e.target && e.target.tagName === 'INPUT' && !e.target.classList.contains('pin-box')) {
           return;
@@ -730,7 +642,6 @@
         }
       });
 
-      // Paste support
       document.addEventListener('paste', (e) => {
         e.preventDefault();
         const pastedData = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
@@ -763,7 +674,7 @@
 
         btnUnlock.disabled = true;
         btnUnlock.innerHTML = `
-          <svg class="qr-spinner" style="width:18px;height:18px;border-width:2px;display:inline-block;vertical-align:middle;" viewBox="0 0 24 24"></svg>
+          <span class="qr-spinner" style="width:16px;height:16px;display:inline-block;"></span>
           <span>Verifying PIN...</span>
         `;
 
@@ -780,7 +691,7 @@
           const data = await res.json();
 
           if (data.success) {
-            btnUnlock.innerHTML = `✓ Unlocked Successfully!`;
+            btnUnlock.innerHTML = `<span>Unlocked Successfully</span>`;
             sessionStorage.setItem('pin_tab_session', 'verified');
             window.location.href = data.redirect || '/';
           } else {
@@ -794,10 +705,10 @@
         } finally {
           btnUnlock.disabled = false;
           btnUnlock.innerHTML = `
-            <svg width="19" height="19" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/>
             </svg>
-            <span>Unlock Platform</span>
+            <span>Unlock Workspace</span>
           `;
         }
       }

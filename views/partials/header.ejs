@@ -16,21 +16,24 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
         </svg>
       </div>
-      <span class="account-name">
+      <span class="account-name" data-sensitive="name">
         <%= (typeof statusInfo !== 'undefined' && statusInfo.accountInfo) ? (statusInfo.accountInfo.name || statusInfo.accountInfo.formattedPhone) : '' %>
       </span>
     </div>
 
-    <!-- Quick Action Button -->
-    <a href="/whatsapp/connect" class="btn btn-primary btn-sm header-action-btn" title="Manage Accounts">
-      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+    <!-- Dark / Light Mode Toggle -->
+    <button type="button" id="theme-toggle-btn" onclick="window.toggleTheme && window.toggleTheme()" class="btn btn-secondary btn-sm header-theme-btn theme-toggle-btn" title="Switch to Dark Mode" aria-pressed="false">
+      <svg class="theme-icon-moon" width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
       </svg>
-      <span class="header-btn-label">Accounts</span>
-    </a>
+      <svg class="theme-icon-sun" width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display: none;">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+      </svg>
+      <span class="header-btn-label theme-toggle-label">Dark</span>
+    </button>
 
     <!-- Lock Site Button -->
-    <a href="/auth/logout" onclick="sessionStorage.removeItem('pin_tab_session');" class="btn btn-secondary btn-sm header-lock-btn" title="Lock Platform" style="color: #fca5a5; border-color: rgba(239, 68, 68, 0.2);">
+    <a href="/auth/logout" onclick="sessionStorage.removeItem('pin_tab_session');" class="btn btn-danger btn-sm header-lock-btn" title="Lock Platform">
       <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
       </svg>

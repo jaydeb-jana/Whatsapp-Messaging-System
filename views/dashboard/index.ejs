@@ -1,48 +1,53 @@
-<!-- Connection Banner -->
+<!-- Executive Connection Status Banner -->
 <div class="connection-banner <%= (connectedCount > 0) ? 'connected' : 'disconnected' %>">
   <div class="banner-content">
     <div class="banner-icon">
-      <svg width="28" height="28" fill="none" stroke="<%= (connectedCount > 0) ? '#10b981' : '#ef4444' %>" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
-      </svg>
+      <% if (connectedCount > 0) { %>
+        <svg width="26" height="26" fill="none" stroke="#10b981" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      <% } else { %>
+        <svg width="26" height="26" fill="none" stroke="#ef4444" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+        </svg>
+      <% } %>
     </div>
     <div>
       <div class="banner-title">
         <% if (connectedCount > 0) { %>
-          <span><%= connectedCount %> of <%= maxAccounts %> WhatsApp Accounts Active</span>
+          <span><%= connectedCount %> Active WhatsApp <%= connectedCount === 1 ? 'Channel' : 'Channels' %> Online</span>
         <% } else { %>
-          <span>No WhatsApp Accounts Connected (0 of <%= maxAccounts %> Linked)</span>
+          <span>No WhatsApp Accounts Connected (0 of <%= maxAccounts %> Safe)</span>
         <% } %>
       </div>
       <div class="banner-desc">
         <% if (connectedCount > 0) { %>
-          Status: <strong style="color: var(--text-accent);" id="banner-status-text">ONLINE</strong> • Multi-device channels active (Recommended safe capacity: <%= maxAccounts %> accounts).
+          Status: <strong style="color: var(--text-accent);" id="banner-status-text">ONLINE</strong> &bull; Multi-device gateway ready (Safe advisory: <%= maxAccounts %> accounts).
         <% } else { %>
-          Status: <strong style="color: #f87171;" id="banner-status-text">OFFLINE</strong> • Scan a QR code to pair your first account and start sending messages.
+          Status: <strong style="color: var(--danger);" id="banner-status-text">DISCONNECTED</strong> &bull; Connect an account via QR code or phone pairing to start dispatching messages.
         <% } %>
       </div>
     </div>
   </div>
-  <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
-    <a href="/whatsapp/connect" class="btn btn-secondary">
-      <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+  <div style="display: flex; gap: 0.65rem; align-items: center; flex-wrap: wrap;">
+    <a href="/docs" class="btn btn-secondary">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
       </svg>
-      Manage Accounts
+      API Docs
     </a>
     <a href="/whatsapp/connect" class="btn btn-primary">
-      <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4"/>
       </svg>
       Manage Accounts
     </a>
   </div>
 </div>
 
-<!-- Metrics & Stats Grid -->
+<!-- Metrics & KPI Grid -->
 <div class="stats-grid">
-  <!-- Total Dispatches -->
-  <div class="stat-card">
+  <div class="stat-card accent-blue">
     <div class="stat-icon blue">
       <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
@@ -55,8 +60,7 @@
     </div>
   </div>
 
-  <!-- Successful Messages -->
-  <div class="stat-card">
+  <div class="stat-card accent-green">
     <div class="stat-icon green">
       <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -65,12 +69,11 @@
     <div class="stat-info">
       <span class="stat-label">Successful Sent</span>
       <span class="stat-value" id="stat-sent" style="color: var(--text-accent);"><%= stats.sent %></span>
-      <span class="stat-sub">Delivered via WhatsApp Web</span>
+      <span class="stat-sub">Delivered via Multi-Device</span>
     </div>
   </div>
 
-  <!-- Failed Messages -->
-  <div class="stat-card">
+  <div class="stat-card accent-red">
     <div class="stat-icon red">
       <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -78,13 +81,12 @@
     </div>
     <div class="stat-info">
       <span class="stat-label">Failed Messages</span>
-      <span class="stat-value" id="stat-failed" style="color: #f87171;"><%= stats.failed %></span>
+      <span class="stat-value" id="stat-failed" style="color: var(--danger);"><%= stats.failed %></span>
       <span class="stat-sub">Network or validation errors</span>
     </div>
   </div>
 
-  <!-- Success Rate / Today -->
-  <div class="stat-card">
+  <div class="stat-card accent-purple">
     <div class="stat-icon purple">
       <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
@@ -98,6 +100,41 @@
   </div>
 </div>
 
+<!-- Live Server Health & Capacity Strip -->
+<% if (typeof serverCapacity !== 'undefined' && serverCapacity) { %>
+  <% const safePct = maxAccounts > 0 ? Math.min(100, Math.round((connectedCount / maxAccounts) * 100)) : 0; %>
+  <div class="capacity-strip">
+    <div class="capacity-tile">
+      <span class="capacity-tile-label">Connected Channels</span>
+      <span class="capacity-tile-value"><%= connectedCount %> / <%= maxAccounts %> Safe</span>
+      <div class="capacity-bar-track">
+        <div class="capacity-bar-fill" style="width: <%= safePct %>%;"></div>
+      </div>
+    </div>
+    <div class="capacity-tile">
+      <span class="capacity-tile-label">Server CPU</span>
+      <span class="capacity-tile-value"><%= serverCapacity.cpu.cores %> <%= serverCapacity.cpu.cores < 1 ? 'vCPU' : 'Cores' %> @ <%= serverCapacity.cpu.speedGHz %> GHz</span>
+      <span class="capacity-tile-sub">Safe Limit: <%= serverCapacity.limits.cpu %> accounts</span>
+    </div>
+    <div class="capacity-tile">
+      <span class="capacity-tile-label">Memory (RAM)</span>
+      <span class="capacity-tile-value">
+        <% if (serverCapacity.memory.totalMB < 1024) { %>
+          <%= serverCapacity.memory.totalMB %> MB
+        <% } else { %>
+          <%= serverCapacity.memory.totalGB %> GB Total
+        <% } %>
+      </span>
+      <span class="capacity-tile-sub"><%= serverCapacity.memory.freeGB ? serverCapacity.memory.freeGB + ' GB free' : serverCapacity.memory.freeMB + ' MB free' %></span>
+    </div>
+    <div class="capacity-tile">
+      <span class="capacity-tile-label">Database Engine</span>
+      <span class="capacity-tile-value" style="color: var(--text-accent);">MongoDB Active</span>
+      <span class="capacity-tile-sub">Persistent WiredTiger storage</span>
+    </div>
+  </div>
+<% } %>
+
 <!-- Main Two-Column Layout -->
 <div class="dashboard-grid">
   <!-- Left: Recent Activity Table -->
@@ -105,12 +142,12 @@
     <div class="card-header">
       <div>
         <h2 class="card-title">
-          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg width="20" height="20" fill="none" stroke="var(--primary)" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
           </svg>
           Recent Messaging Activity
         </h2>
-        <p class="card-subtitle">Real-time log of the latest messages sent through the platform</p>
+        <p class="card-subtitle">Real-time log of the latest messages dispatched through the gateway</p>
       </div>
       <a href="/messages/history" class="btn btn-secondary btn-sm">View Full History &rarr;</a>
     </div>
@@ -130,20 +167,20 @@
           <% if (stats.recentMessages && stats.recentMessages.length > 0) { %>
             <% stats.recentMessages.forEach(msg => { %>
               <tr>
-                <td><span class="table-recipient"><%= msg.recipient %></span></td>
+                <td><span class="table-recipient" data-sensitive="phone"><%= msg.recipient %></span></td>
                 <td>
                   <% if (msg.messageType === 'text') { %>
-                    <span class="badge badge-info">💬 Text</span>
+                    <span class="badge badge-info">Text</span>
                   <% } else if (msg.messageType === 'image') { %>
-                    <span class="badge badge-info">🖼️ Image</span>
+                    <span class="badge badge-info">Image</span>
                   <% } else if (msg.messageType === 'video') { %>
-                    <span class="badge badge-info">🎥 Video</span>
+                    <span class="badge badge-info">Video</span>
                   <% } else { %>
-                    <span class="badge badge-info">📄 Doc</span>
+                    <span class="badge badge-info">Doc</span>
                   <% } %>
                 </td>
                 <td>
-                  <span class="table-content-preview">
+                  <span class="table-content-preview" data-sensitive="message">
                     <%= msg.content || msg.fileName || 'Media dispatch' %>
                   </span>
                 </td>
@@ -163,10 +200,21 @@
             <% }); %>
           <% } else { %>
             <tr id="empty-recent-state">
-              <td colspan="5" style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
-                <div style="font-size: 1.8rem; margin-bottom: 0.5rem;">📬</div>
-                No messaging activity recorded yet.<br>
-                <a href="/whatsapp/connect" style="color: var(--text-accent); text-decoration: none; font-weight: 600;">Manage your WhatsApp channels &rarr;</a>
+              <td colspan="5">
+                <div class="empty-state-box">
+                  <div class="empty-state-icon">
+                    <svg width="26" height="26" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
+                    </svg>
+                  </div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.96rem;">No messaging activity yet</div>
+                  <div style="font-size: 0.82rem; color: var(--text-muted); max-width: 340px;">
+                    Once your channels are linked and messages are sent via API, live delivery logs will appear here.
+                  </div>
+                  <a href="/whatsapp/connect" class="btn btn-primary btn-sm" style="margin-top: 0.35rem;">
+                    Manage WhatsApp Channels &rarr;
+                  </a>
+                </div>
               </td>
             </tr>
           <% } %>
@@ -178,26 +226,36 @@
   <!-- Right: Quick Actions & System Event Stream -->
   <div style="display: flex; flex-direction: column; gap: 1.5rem;">
     <!-- WhatsApp Channels Quick Card -->
-    <div class="card" style="background: linear-gradient(180deg, #162032 0%, var(--bg-card) 100%);">
-      <h3 class="card-title" style="margin-bottom: 0.75rem;">
-        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
-        </svg>
-        WhatsApp Channels
-      </h3>
-      <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
-        Link unlimited WhatsApp accounts concurrently (server hardware safe advisory: <%= maxAccounts %> accounts).
+    <div class="card channels-highlight-card">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.65rem;">
+        <h3 class="card-title" style="margin-bottom: 0;">
+          <svg width="20" height="20" fill="none" stroke="var(--primary)" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+          </svg>
+          WhatsApp Channels
+        </h3>
+        <span class="badge <%= connectedCount > 0 ? 'badge-success' : 'badge-secondary' %>">
+          <%= connectedCount %> Online
+        </span>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.15rem; line-height: 1.55;">
+        Link unlimited WhatsApp accounts concurrently via QR Code or Phone Pairing (safe advisory: <%= maxAccounts %> accounts).
       </p>
-      <a href="/whatsapp/connect" class="btn btn-primary" style="width: 100%;">
-        Manage Accounts &rarr;
-      </a>
+      <div style="display: flex; flex-direction: column; gap: 0.55rem;">
+        <a href="/whatsapp/connect" class="btn btn-primary" style="width: 100%;">
+          Manage Accounts &rarr;
+        </a>
+        <a href="/messages/history" class="btn btn-secondary btn-sm" style="width: 100%;">
+          View Delivery Audit Log
+        </a>
+      </div>
     </div>
 
     <!-- System Activity Log -->
     <div class="card">
       <div class="card-header">
         <h3 class="card-title">
-          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg width="18" height="18" fill="none" stroke="var(--info)" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
           </svg>
           System Event Log

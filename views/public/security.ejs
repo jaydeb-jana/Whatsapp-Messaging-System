@@ -1,0 +1,90 @@
+<style>
+  .legal-wrap {
+    max-width: 840px;
+    margin: 3rem auto 1rem;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 2.5rem;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  }
+  .legal-wrap h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 0.5rem;
+  }
+  .legal-meta {
+    font-size: 0.84rem;
+    color: #64748b;
+    padding-bottom: 1.5rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .sec-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  .sec-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1.15rem;
+  }
+  .sec-card h3 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 0.35rem;
+  }
+  .sec-card p {
+    font-size: 0.84rem;
+    color: #475569;
+    line-height: 1.6;
+  }
+  @media (max-width: 600px) {
+    .legal-wrap {
+      padding: 1.5rem 1.25rem;
+      margin: 1.5rem 1rem;
+    }
+  }
+</style>
+
+<div class="pub-container">
+  <article class="legal-wrap">
+    <h1>Security &amp; Trust Center</h1>
+    <div class="legal-meta">
+      Infrastructure Security Controls &bull; <strong><%= appName %></strong>
+    </div>
+
+    <p style="font-size: 0.94rem; color: #475569; line-height: 1.7;">
+      <strong><%= appName %></strong> is engineered with defense-in-depth protections so private operational dashboards, API endpoints, and channel credentials stay isolated from public exposure.
+    </p>
+
+    <div class="sec-grid">
+      <div class="sec-card">
+        <h3>HTTP Security Headers</h3>
+        <p>Strict Helmet Content-Security-Policy (CSP), cross-origin isolation, and `X-Robots-Tag: noindex, nofollow` headers protect private routes.</p>
+      </div>
+      <div class="sec-card">
+        <h3>Session-Scoped Lock</h3>
+        <p>Operator access requires 6-digit PIN verification. Closing the browser tab invalidates the local session guard and re-locks the workspace.</p>
+      </div>
+      <div class="sec-card">
+        <h3>Rate Limiting &amp; Idempotency</h3>
+        <p>Express rate limiters and duplicate submission protection mitigate brute-force attempts and accidental repeated API dispatches.</p>
+      </div>
+      <div class="sec-card">
+        <h3>On-Screen Privacy Masking</h3>
+        <p>Operators can toggle Hide Mode in real time to obfuscate phone numbers and message payloads during screen sharing or mobile use.</p>
+      </div>
+    </div>
+
+    <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <span style="font-size: 0.85rem; color: #64748b;">Authorized personnel can sign in to the private workspace.</span>
+      <a href="/auth/pin" class="pub-btn pub-btn-primary">Open Operator Console</a>
+    </div>
+  </article>
+</div>

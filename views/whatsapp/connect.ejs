@@ -1,8 +1,8 @@
 <!-- Multi-Account Manager Header & Slot Grid -->
-<div class="card" style="margin-bottom: 2rem; background: linear-gradient(180deg, #162032 0%, var(--bg-card) 100%);">
+<div class="card" style="margin-bottom: 2rem; background: var(--bg-card);">
   <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
     <div>
-      <h2 style="font-size: 1.25rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 0.6rem;">
+      <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 0.6rem;">
         <svg width="22" height="22" fill="none" stroke="#10b981" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
         </svg>
@@ -30,12 +30,12 @@
 
   <!-- Live Server Hardware & Safe Capacity Breakdown -->
   <% if (typeof serverCapacity !== 'undefined' && serverCapacity) { %>
-  <div id="server-capacity-bar" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; padding: 0.85rem 1rem; background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: var(--radius-md);">
+  <div id="server-capacity-bar" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; padding: 0.85rem 1rem; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">
     <div>
       <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted);">
         CPU Power <%= (serverCapacity.environment && serverCapacity.environment.isCpuCapped) ? '(Container Quota)' : '' %>
       </div>
-      <div style="font-size: 0.84rem; font-weight: 700; color: #fff; margin-top: 0.15rem;" id="cap-cpu">
+      <div style="font-size: 0.84rem; font-weight: 700; color: var(--text-primary); margin-top: 0.15rem;" id="cap-cpu">
         <%= serverCapacity.cpu.cores %> <%= serverCapacity.cpu.cores < 1 ? 'vCPU' : 'Cores' %> @ <%= serverCapacity.cpu.speedGHz %> GHz
       </div>
       <div style="font-size: 0.72rem; color: var(--text-secondary);" id="cap-cpu-limit">CPU Safe Limit: <%= serverCapacity.limits.cpu %> <%= serverCapacity.limits.cpu === 1 ? 'account' : 'accounts' %></div>
@@ -44,7 +44,7 @@
       <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted);">
         Memory (RAM) <%= (serverCapacity.environment && serverCapacity.environment.isMemoryCapped) ? '(Container Limit)' : '' %>
       </div>
-      <div style="font-size: 0.84rem; font-weight: 700; color: #fff; margin-top: 0.15rem;" id="cap-ram">
+      <div style="font-size: 0.84rem; font-weight: 700; color: var(--text-primary); margin-top: 0.15rem;" id="cap-ram">
         <% if (serverCapacity.memory.totalMB < 1024) { %>
           <%= serverCapacity.memory.totalMB %> MB Limit (<%= serverCapacity.memory.freeMB %> MB Free)
         <% } else { %>
@@ -55,7 +55,7 @@
     </div>
     <div>
       <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted);">Storage Space</div>
-      <div style="font-size: 0.84rem; font-weight: 700; color: #fff; margin-top: 0.15rem;" id="cap-disk">
+      <div style="font-size: 0.84rem; font-weight: 700; color: var(--text-primary); margin-top: 0.15rem;" id="cap-disk">
         <% if (serverCapacity.environment && serverCapacity.environment.isSharedCloudDisk) { %>
           Ephemeral Container Disk
         <% } else { %>
@@ -69,7 +69,7 @@
     <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
       <div>
         <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted);">Safe Hosting Capacity</div>
-        <div style="font-size: 0.92rem; font-weight: 800; color: #10b981; margin-top: 0.1rem;" id="cap-safe-limit">
+        <div style="font-size: 0.92rem; font-weight: 800; color: var(--primary); margin-top: 0.1rem;" id="cap-safe-limit">
           <%= maxAccounts %> <%= maxAccounts === 1 ? 'Account' : 'Accounts' %> Safe
         </div>
         <div style="font-size: 0.72rem; color: var(--text-secondary);" id="cap-bottleneck">
@@ -91,20 +91,12 @@
         id="card-<%= acc.sessionId %>"
         onclick="switchAccountSlot('<%= acc.sessionId %>', <%= acc.slot %>)"
       >
-        <!-- Remove ✕ button on top right of EVERY card -->
-        <button 
-          type="button" 
-          class="slot-remove-btn" 
-          title="Remove this account"
-          onclick="event.stopPropagation(); removeAccountSlot('<%= acc.sessionId %>', <%= acc.slot %>)"
-        >✕</button>
-
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.4rem;">
-          <span style="font-size: 0.88rem; font-weight: 700; color: #fff;">Slot <%= acc.slot %></span>
+          <span style="font-size: 0.88rem; font-weight: 700; color: var(--text-primary);">Slot <%= acc.slot %></span>
           <span class="status-dot <%= acc.status %>" id="dot-<%= acc.sessionId %>"></span>
         </div>
 
-        <div style="font-size: 0.78rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: <%= acc.connected ? 'var(--text-accent)' : acc.status === 'disconnected' ? '#f87171' : 'var(--text-muted)' %>;" id="phone-<%= acc.sessionId %>">
+        <div style="font-size: 0.78rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: <%= acc.connected ? 'var(--text-accent)' : acc.status === 'disconnected' ? '#dc2626' : 'var(--text-muted)' %>;" id="phone-<%= acc.sessionId %>" data-sensitive="phone">
           <% if (acc.connected) { %>
             <%= acc.accountInfo ? (acc.accountInfo.formattedPhone || acc.accountInfo.name) : 'Connected' %>
           <% } else if (acc.status === 'disconnected') { %>
@@ -158,7 +150,7 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
         </svg>
       </div>
-      <div style="font-size: 0.88rem; font-weight: 700; color: #fff;" id="add-card-title">
+      <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-primary);" id="add-card-title">
         + Add Account
       </div>
       <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.2rem;" id="add-card-subtitle">
@@ -177,7 +169,7 @@
       <!-- Zero State (When no accounts exist) -->
       <div class="card" style="padding: 3rem 1.5rem; text-align: center;">
         <div style="font-size: 2.75rem; margin-bottom: 0.85rem;">📱</div>
-        <h3 style="font-size: 1.35rem; font-weight: 700; color: #fff;">No WhatsApp Accounts Connected</h3>
+        <h3 style="font-size: 1.35rem; font-weight: 700; color: var(--text-primary);">No WhatsApp Accounts Connected</h3>
         <p style="font-size: 0.88rem; color: var(--text-secondary); max-width: 440px; margin: 0.5rem auto 1.5rem; line-height: 1.5;">
           You currently have no connected accounts. Click the button below to link your WhatsApp account by scanning a live <strong>QR Code</strong> or with your <strong>Mobile Phone Number</strong>.
         </p>
@@ -203,7 +195,7 @@
 
         <span class="badge badge-danger" style="margin-bottom: 0.85rem;" id="disconn-badge">ACCOUNT DISCONNECTED</span>
 
-        <h2 style="font-size: 1.45rem; font-weight: 700; color: #fff;">
+        <h2 style="font-size: 1.45rem; font-weight: 700; color: var(--text-primary);">
           <span id="disconn-slot-title">Account <%= selectedSlot %></span> is Disconnected
         </h2>
         <p style="font-size: 0.88rem; color: var(--text-secondary); max-width: 420px; margin: 0.4rem auto 1.5rem; line-height: 1.5;">
@@ -247,10 +239,10 @@
 
         <span class="badge badge-success" style="margin-bottom: 0.75rem;">CONNECTED & ONLINE</span>
 
-        <h2 style="font-size: 1.4rem; font-weight: 700; color: #fff;" id="connected-account-name">
+        <h2 style="font-size: 1.4rem; font-weight: 700; color: var(--text-primary);" id="connected-account-name" data-sensitive="name">
           <%= statusInfo.accountInfo ? (statusInfo.accountInfo.name || 'WhatsApp Account #' + selectedSlot) : 'WhatsApp Account #' + selectedSlot %>
         </h2>
-        <p style="font-size: 1rem; color: var(--text-accent); font-weight: 600; margin-top: 0.2rem;" id="connected-account-phone">
+        <p style="font-size: 1rem; color: var(--text-accent); font-weight: 600; margin-top: 0.2rem;" id="connected-account-phone" data-sensitive="phone">
           <%= statusInfo.accountInfo ? (statusInfo.accountInfo.formattedPhone || '') : '' %>
         </p>
 
@@ -341,13 +333,13 @@
       </div>
       <div style="font-size: 0.85rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.75rem; line-height: 1.6;">
         <p>
-          <strong style="color: #fff;">Isolated Sockets:</strong> Each WhatsApp account operates in its own sandboxed multi-device session.
+          <strong style="color: var(--text-primary);">Isolated Sockets:</strong> Each WhatsApp account operates in its own sandboxed multi-device session.
         </p>
         <p>
-          <strong style="color: #fff;">Safe Pairing:</strong> Temporary pairing attempts that are closed or cancelled are never saved as ghost slots.
+          <strong style="color: var(--text-primary);">Safe Pairing:</strong> Temporary pairing attempts that are closed or cancelled are never saved as ghost slots.
         </p>
         <p>
-          <strong style="color: #fff;">No Hard Limits:</strong> The safe limit (<%= maxAccounts %>) is a hardware recommendation only—you can link additional accounts anytime.
+          <strong style="color: var(--text-primary);">No Hard Limits:</strong> The safe limit (<%= maxAccounts %>) is a hardware recommendation only—you can link additional accounts anytime.
         </p>
       </div>
     </div>
@@ -385,7 +377,7 @@
         <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
         </svg>
-        <span>Pair with Phone Number</span>
+        <span>Phone Number</span>
       </button>
     </div>
 
@@ -410,19 +402,13 @@
         </div>
       </div>
 
-      <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 1.25rem; padding: 0 0.5rem;">
+      <div style="display: flex; align-items: center; justify-content: center; margin-top: 1.15rem;">
         <span class="qr-timer-pill">
           <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
           </svg>
           <span id="modal-qr-timer">45s</span>
         </span>
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-modal-refresh" onclick="refreshModalQr()">
-          <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-          </svg>
-          Refresh QR
-        </button>
       </div>
     </div>
 
@@ -439,15 +425,15 @@
 
       <!-- Phone Number Input Form -->
       <div id="phone-input-section" style="text-align: left; margin: 1rem 0;">
-        <label for="pairing-phone-input" style="display: block; font-size: 0.85rem; font-weight: 600; color: #e2e8f0; margin-bottom: 0.5rem;">
+        <label for="pairing-phone-input" style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem;">
           WhatsApp Phone Number
         </label>
         
-        <div class="phone-input-row" style="display: flex; gap: 0.5rem; align-items: stretch;">
+        <div class="phone-input-row">
           <select 
             id="pairing-country-select" 
             class="form-control" 
-            style="width: 145px; font-weight: 600; font-size: 0.88rem; cursor: pointer; background: rgba(15, 23, 42, 0.9); color: #fff; border-color: rgba(255, 255, 255, 0.15);"
+            style="width: 100%; font-weight: 600; font-size: 0.88rem; cursor: pointer; background: var(--bg-input); color: var(--text-primary); border-color: var(--border-color);"
             onchange="updatePhonePreview()"
           >
             <option value="91" selected>🇮🇳 +91 (India)</option>
@@ -464,28 +450,27 @@
             type="tel" 
             id="pairing-phone-input" 
             class="form-control" 
-            placeholder="e.g. 8537096264" 
-            style="flex: 1; font-size: 0.95rem; font-family: monospace; letter-spacing: 0.5px;"
+            placeholder="Enter mobile number (e.g. 8537096264)" 
+            style="width: 100%; font-size: 0.96rem; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.4px;"
             oninput="updatePhonePreview()"
           />
-
-          <button 
-            type="button" 
-            class="btn btn-primary" 
-            id="btn-get-pairing-code" 
-            onclick="requestPairingCodeSubmit()"
-            style="white-space: nowrap; padding: 0.65rem 1.15rem;"
-          >
-            <span id="btn-pairing-text">⚡ Get Code</span>
-            <div id="btn-pairing-spinner" class="qr-spinner" style="display: none; width: 16px; height: 16px; margin: 0 auto; border-width: 2px;"></div>
-          </button>
         </div>
+
+        <button 
+          type="button" 
+          class="btn btn-primary" 
+          id="btn-get-pairing-code" 
+          onclick="requestPairingCodeSubmit()"
+        >
+          <span id="btn-pairing-text">Get 8-Digit Pairing Code</span>
+          <div id="btn-pairing-spinner" class="qr-spinner" style="display: none; width: 16px; height: 16px; margin: 0 auto; border-width: 2px;"></div>
+        </button>
 
         <div id="pairing-phone-preview" style="display: flex; align-items: center; justify-content: space-between; margin-top: 0.5rem; font-size: 0.78rem;">
           <span style="color: var(--text-muted);">
-            International format: <strong id="preview-full-number" style="color: #34d399; font-family: monospace;">+91 (Enter number)</strong>
+            International format: <strong id="preview-full-number" style="color: #059669; font-family: monospace;">+91 (Enter number)</strong>
           </span>
-          <span id="preview-country-name" style="color: #38bdf8; font-weight: 600;">India 🇮🇳</span>
+          <span id="preview-country-name" style="color: #2563eb; font-weight: 600;">India 🇮🇳</span>
         </div>
       </div>
 
@@ -519,17 +504,17 @@
           </span>
         </div>
 
-        <div style="background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 12px; padding: 0.85rem 1rem; margin-top: 1rem; font-size: 0.82rem; color: #cbd5e1; text-align: left; line-height: 1.6;">
-          <strong style="color: #34d399; display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.35rem;">
+        <div style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px; padding: 0.85rem 1rem; margin-top: 1rem; font-size: 0.82rem; color: var(--text-secondary); text-align: left; line-height: 1.6;">
+          <strong style="color: var(--text-accent); display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.35rem;">
             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             Follow these steps on your WhatsApp phone:
           </strong>
           <ol style="margin: 0.25rem 0 0 1.25rem; padding: 0;">
-            <li>Open WhatsApp on <strong id="instruction-phone-num" style="color: #fff;">your phone</strong>.</li>
+            <li>Open WhatsApp on <strong id="instruction-phone-num" style="color: var(--text-primary);">your phone</strong>.</li>
             <li>Tap <strong>Settings</strong> (or <strong>⋮</strong> menu) &gt; <strong>Linked Devices</strong>.</li>
             <li>Tap <strong>Link a Device</strong>.</li>
             <li>At the bottom of the QR camera screen, tap <strong>"Link with phone number instead"</strong>.</li>
-            <li>Enter this 8-character code: <strong id="instruction-code" style="color: #10b981; font-family: monospace; letter-spacing: 1px;">---- ----</strong></li>
+            <li>Enter this 8-character code: <strong id="instruction-code" style="color: var(--primary); font-family: monospace; letter-spacing: 1px;">---- ----</strong></li>
           </ol>
         </div>
       </div>
@@ -542,7 +527,7 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
         </svg>
       </div>
-      <h3 style="font-size: 1.4rem; font-weight: 700; color: #fff;">Connected Successfully!</h3>
+      <h3 style="font-size: 1.4rem; font-weight: 700; color: var(--text-primary);">Connected Successfully!</h3>
       <p style="font-size: 0.95rem; color: var(--text-accent); font-weight: 600; margin-top: 0.35rem;" id="modal-success-phone"></p>
       <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.4rem;">This account is now officially saved and ready to send messages.</p>
     </div>

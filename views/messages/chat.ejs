@@ -1,0 +1,180 @@
+<div class="chat-workspace" id="chat-workspace">
+  <!-- LEFT PANE: Conversation List -->
+  <aside class="chat-sidebar" id="chat-sidebar">
+    <div class="chat-sidebar-header">
+      <div>
+        <h2 class="chat-sidebar-title">Chats</h2>
+        <p class="chat-sidebar-sub" id="chat-count-label">Loading conversations...</p>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" id="btn-new-chat" onclick="openNewChatModal()">
+        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M12 4v16m8-8H4"/>
+        </svg>
+        New Chat
+      </button>
+    </div>
+
+    <div class="chat-search-box">
+      <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+      </svg>
+      <input
+        type="text"
+        id="chat-search-input"
+        class="form-control"
+        placeholder="Search chats by number or text..."
+        autocomplete="off"
+      >
+    </div>
+
+    <div class="chat-list" id="chat-conversation-list">
+      <div class="chat-list-empty">Loading chats...</div>
+    </div>
+  </aside>
+
+  <!-- RIGHT PANE: Active Thread & Composer -->
+  <section class="chat-main" id="chat-main">
+    <!-- Empty Placeholder (Before selecting a chat) -->
+    <div class="chat-empty-state" id="chat-empty-state">
+      <div class="empty-state-icon" style="width: 64px; height: 64px; border-radius: 18px;">
+        <svg width="30" height="30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+        </svg>
+      </div>
+      <h3>Select a conversation or start a new chat</h3>
+      <p>View complete message threads, media attachments, and delivery statuses, or click <strong>New Chat</strong> to message any number.</p>
+      <button type="button" class="btn btn-primary" onclick="openNewChatModal()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4"/>
+        </svg>
+        Start New Chat
+      </button>
+    </div>
+
+    <!-- Active Chat View -->
+    <div class="chat-active-view" id="chat-active-view" style="display: none;">
+      <!-- Thread Header -->
+      <div class="chat-thread-header">
+        <div class="chat-thread-header-left">
+          <button type="button" class="chat-mobile-back" id="btn-chat-back" onclick="closeMobileChat()" aria-label="Back to chats">
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+          </button>
+          <div class="chat-avatar" id="active-chat-avatar">#</div>
+          <div style="min-width: 0;">
+            <div class="chat-thread-title" id="active-chat-title" data-sensitive="phone">—</div>
+            <div class="chat-thread-meta" id="active-chat-meta">WhatsApp Conversation</div>
+          </div>
+        </div>
+
+        <div class="chat-thread-header-right">
+          <label for="chat-sender-select" style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); white-space: nowrap;">Send From:</label>
+          <select id="chat-sender-select" class="form-control chat-sender-select">
+            <% if (accounts && accounts.length > 0) { %>
+              <% accounts.forEach(acc => { %>
+                <option value="<%= acc.sessionId %>" <%= acc.connected ? 'data-connected="true"' : 'data-connected="false"' %>>
+                  Slot #<%= acc.slot %> — <%= acc.accountInfo ? (acc.accountInfo.formattedPhone || acc.accountInfo.name) : acc.status %>
+                </option>
+              <% }); %>
+            <% } else { %>
+              <option value="" disabled selected>No accounts linked</option>
+            <% } %>
+          </select>
+        </div>
+      </div>
+
+      <!-- Messages Thread Area -->
+      <div class="chat-messages-area" id="chat-messages-area"></div>
+
+      <!-- Attachment Preview Chip -->
+      <div class="chat-attachment-preview" id="chat-attachment-preview" style="display: none;">
+        <div style="display: flex; align-items: center; gap: 0.5rem; min-width: 0;">
+          <svg width="16" height="16" fill="none" stroke="var(--primary)" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
+          </svg>
+          <span id="chat-attachment-name" style="font-size: 0.82rem; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></span>
+        </div>
+        <button type="button" class="chat-attachment-remove" onclick="clearChatAttachment()" aria-label="Remove attachment">&times;</button>
+      </div>
+
+      <!-- Composer Bar -->
+      <form class="chat-composer" id="chat-composer-form">
+        <input type="file" id="chat-file-input" style="display: none;">
+        <button type="button" class="btn btn-secondary chat-icon-btn" onclick="document.getElementById('chat-file-input').click()" title="Attach image, video, audio, or document">
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
+          </svg>
+        </button>
+
+        <textarea
+          id="chat-message-input"
+          class="form-control chat-message-input"
+          rows="1"
+          placeholder="Type a message (supports English, Bengali & emoji)..."
+        ></textarea>
+
+        <button type="submit" class="btn btn-primary chat-send-btn" id="btn-chat-send">
+          <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+          </svg>
+          <span>Send</span>
+        </button>
+      </form>
+    </div>
+  </section>
+</div>
+
+<!-- Custom New Chat Modal (Zero Browser Native prompt/alert) -->
+<div class="qr-modal-overlay" id="new-chat-modal" style="display: none;">
+  <div class="qr-modal-card" style="max-width: 460px; text-align: left;">
+    <button type="button" class="qr-modal-close" onclick="closeNewChatModal()">&times;</button>
+
+    <div class="qr-modal-header">
+      <div class="qr-modal-icon">
+        <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+        </svg>
+      </div>
+      <div>
+        <h3 class="qr-modal-title">Start New Chat</h3>
+        <p class="qr-modal-subtitle">Enter the recipient's WhatsApp number with country code.</p>
+      </div>
+    </div>
+
+    <div style="margin-bottom: 1rem;">
+      <label for="new-chat-phone" style="display: block; font-size: 0.84rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.45rem;">
+        Recipient Phone Number
+      </label>
+      <div class="phone-input-row">
+        <select id="new-chat-country" class="form-control" style="background: var(--bg-input); color: var(--text-primary); border-color: var(--border-color); font-weight: 600;">
+          <option value="91" selected>🇮🇳 +91</option>
+          <option value="880">🇧🇩 +880</option>
+          <option value="92">🇵🇰 +92</option>
+          <option value="971">🇦🇪 +971</option>
+          <option value="966">🇸🇦 +966</option>
+          <option value="1">🇺🇸 +1</option>
+          <option value="44">🇬🇧 +44</option>
+          <option value="custom">Other</option>
+        </select>
+        <input
+          type="tel"
+          id="new-chat-phone"
+          class="form-control"
+          placeholder="e.g. 9876543210"
+          style="font-family: 'JetBrains Mono', monospace;"
+        >
+      </div>
+    </div>
+
+    <div class="qr-modal-footer">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeNewChatModal()">Cancel</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="confirmStartNewChat()">Open Chat &rarr;</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  window.initialChatRecipient = <%- JSON.stringify(initialRecipient || '') %>;
+</script>
+<script src="/js/chat.js" defer></script>

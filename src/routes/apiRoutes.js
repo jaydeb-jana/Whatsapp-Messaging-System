@@ -46,6 +46,8 @@ router.post('/whatsapp/accounts/remove', whatsappController.removeAccountApi);
 
 // Messaging APIs
 router.post('/messages/send', messagingLimiter, upload.any(), ensureApiPinVerified, messageController.sendMessageApi);
+router.get('/messages/conversations', messageController.getConversationsApi);
+router.get('/messages/conversation/:recipient', messageController.getConversationMessagesApi);
 router.get('/messages/history', messageController.getHistoryApi);
 router.get('/messages/:id', messageController.getMessageById);
 

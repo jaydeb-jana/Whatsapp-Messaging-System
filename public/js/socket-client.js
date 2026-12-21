@@ -11,9 +11,9 @@
   const socket = io();
   window.appSocket = socket;
 
-  // Cache UI Elements for Global Status
-  const statusDots = document.querySelectorAll('.status-dot');
-  const statusTexts = document.querySelectorAll('.status-text');
+  // Cache UI Elements for Global Sidebar Status Only (do not overwrite per-slot card dots)
+  const statusDots = document.querySelectorAll('.sidebar-status-pill .status-dot');
+  const statusTexts = document.querySelectorAll('.sidebar-status-pill .status-text');
   const accountPills = document.querySelectorAll('.account-pill');
   const accountNames = document.querySelectorAll('.account-name');
 
@@ -34,7 +34,12 @@
     if (status === 'connected' && data.accountInfo) {
       accountPills.forEach((pill) => (pill.style.display = 'flex'));
       accountNames.forEach((el) => {
-        el.textContent = data.accountInfo.name || data.accountInfo.formattedPhone || 'WhatsApp User';
+        const rawName = data.accountInfo.name || data.accountInfo.formattedPhone || 'WhatsApp User';
+        if (window.setSensitiveValue) {
+          window.setSensitiveValue(el, rawName);
+        } else {
+          el.textContent = rawName;
+        }
       });
     } else {
       accountPills.forEach((pill) => {

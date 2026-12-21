@@ -1,11 +1,19 @@
 const { verifyPin } = require('../config/pinConfig');
 
 function pinAuthMiddleware(req, res, next) {
+  // Ensure private workspace & API routes are never indexed by search engines or scanners
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet');
+
   // Public paths allowed without PIN
   const publicPrefixes = [
     '/auth/pin',
     '/auth/verify',
     '/auth/logout',
+    '/privacy',
+    '/terms',
+    '/security',
+    '/portal',
+    '/robots.txt',
     '/css/',
     '/js/',
     '/images/',

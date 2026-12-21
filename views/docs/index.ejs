@@ -2,14 +2,14 @@
 <div class="docs-container" style="max-width: 1100px; margin: 0 auto; padding-bottom: 3rem;">
 
   <!-- Hero Banner -->
-  <div class="card" style="margin-bottom: 2rem; background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(15, 23, 42, 0.95) 100%); border: 1px solid rgba(16, 185, 129, 0.3);">
+  <div class="card docs-hero-card" style="margin-bottom: 2rem;">
     <div style="display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem;">
       <div style="max-width: 680px;">
-        <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.4); padding: 0.25rem 0.75rem; border-radius: var(--radius-full); font-size: 0.78rem; color: #10b981; font-weight: 700; margin-bottom: 0.75rem;">
-          <span>PRO ENTERPRISE GUIDE</span>
+        <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: #d1fae5; border: 1px solid #6ee7b7; padding: 0.25rem 0.75rem; border-radius: var(--radius-full); font-size: 0.78rem; color: #047857; font-weight: 700; margin-bottom: 0.75rem;">
+          <span>DEVELOPER GUIDE</span>
         </div>
-        <h1 style="font-size: 1.85rem; font-weight: 800; color: #fff; line-height: 1.25; margin-bottom: 0.5rem;">
-          WhatsFlow Pro Documentation &amp; API Reference
+        <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--text-primary); line-height: 1.25; margin-bottom: 0.5rem;">
+          <%= appName %> Documentation &amp; API Reference
         </h1>
         <p style="font-size: 0.92rem; color: var(--text-secondary); line-height: 1.6;">
           Everything you need to send <strong>Text messages</strong>, high-res <strong>Images</strong>, <strong>Videos</strong>, and <strong>Documents</strong> (PDFs, spreadsheets, archives), pair accounts via QR Code or Phone Number, and automate messaging via REST API.
@@ -17,11 +17,11 @@
       </div>
 
       <div style="display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-end;">
-        <a href="/messages/send" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem;">
+        <a href="#rest-api" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem;">
           <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
           </svg>
-          Open Message Composer
+          REST API Quick Start
         </a>
         <a href="/whatsapp/connect" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.4rem;">
           <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -57,7 +57,7 @@
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 0.75rem;">
       <div style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.15rem;">
         <div style="font-size: 1.6rem; margin-bottom: 0.5rem;">📱</div>
-        <h3 style="font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 0.35rem;">Multi-Account (Safe Advisory: <%= maxAccounts %>)</h3>
+        <h3 style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.35rem;">Multi-Account (Safe Advisory: <%= maxAccounts %>)</h3>
         <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5;">
           No hard slot limit—link as many accounts as you need. Hardware telemetry advises <%= maxAccounts %> safe accounts for your host.
         </p>
@@ -65,7 +65,7 @@
 
       <div style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.15rem;">
         <div style="font-size: 1.6rem; margin-bottom: 0.5rem;">⚡</div>
-        <h3 style="font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 0.35rem;">Dual Login Methods</h3>
+        <h3 style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.35rem;">Dual Login Methods</h3>
         <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5;">
           Pair using live dynamic <strong>QR Code</strong> or WhatsApp's official <strong>Phone Number 8-digit Pairing Code</strong>.
         </p>
@@ -73,7 +73,7 @@
 
       <div style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.15rem;">
         <div style="font-size: 1.6rem; margin-bottom: 0.5rem;">📦</div>
-        <h3 style="font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 0.35rem;">All Message Formats</h3>
+        <h3 style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.35rem;">All Message Formats</h3>
         <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5;">
           Dispatch text messages, high-res photos, MP4 videos, and PDF/Word/Excel documents up to 50MB with custom filenames.
         </p>
@@ -81,7 +81,7 @@
 
       <div style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.15rem;">
         <div style="font-size: 1.6rem; margin-bottom: 0.5rem;">🔒</div>
-        <h3 style="font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 0.35rem;">Security &amp; PIN Lock</h3>
+        <h3 style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.35rem;">Security &amp; PIN Lock</h3>
         <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5;">
           Protected by a 6-digit security PIN (`APP_PIN`). Refreshing preserves session, while closing the tab locks the workspace.
         </p>
@@ -106,10 +106,10 @@
 
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem;">
       <!-- Method 1: QR Code -->
-      <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem;">
+      <div style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem;">
         <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
           <span class="badge badge-success">Method 1</span>
-          <h3 style="font-size: 1.05rem; font-weight: 700; color: #fff;">Scan QR Code</h3>
+          <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary);">Scan QR Code</h3>
         </div>
         <ol class="instructions-list" style="margin-left: 0.5rem;">
           <li><div>Open <strong>WhatsApp</strong> on your mobile device.</div></li>
@@ -120,10 +120,10 @@
       </div>
 
       <!-- Method 2: Phone Pairing Code -->
-      <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem;">
+      <div style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem;">
         <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
           <span class="badge badge-info">Method 2</span>
-          <h3 style="font-size: 1.05rem; font-weight: 700; color: #fff;">Pair with Phone Number</h3>
+          <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary);">Pair with Phone Number</h3>
         </div>
         <ol class="instructions-list" style="margin-left: 0.5rem;">
           <li><div>In the pairing modal, click the <strong>Pair with Phone Number</strong> tab.</div></li>
@@ -153,7 +153,7 @@
 
     <!-- Formatting Table -->
     <div style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.25rem;">
-      <h4 style="font-size: 0.85rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem;">WhatsApp Text Formatting Syntax:</h4>
+      <h4 style="font-size: 0.85rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem;">WhatsApp Text Formatting Syntax:</h4>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; font-size: 0.82rem;">
         <div><code>*bold*</code> &rarr; <strong>bold</strong></div>
         <div><code>_italic_</code> &rarr; <em>italic</em></div>
@@ -163,13 +163,11 @@
     </div>
 
     <!-- Web UI Instructions -->
-    <h4 style="font-size: 0.9rem; font-weight: 700; color: #fff; margin-bottom: 0.4rem;">Sending via Web Interface:</h4>
+    <h4 style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.4rem;">Sending via Web Interface:</h4>
     <ol class="instructions-list" style="margin-left: 0.5rem; margin-bottom: 1.25rem;">
-      <li><div>Go to <a href="/messages/send" style="color: var(--text-accent);">Send Message</a>.</div></li>
-      <li><div>Select your sender WhatsApp account from the dropdown (Slot 1 to 5).</div></li>
-      <li><div>Keep the <strong>💬 Text Message</strong> tab selected.</div></li>
-      <li><div>Enter the recipient's phone number (e.g. <code>+8801712345678</code> or <code>01712345678</code>).</div></li>
-      <li><div>Type or paste your message (Bengali, English, emojis, multi-line) and click <strong>🚀 Dispatch Message Now</strong>.</div></li>
+      <li><div>Use <code>POST /api/messages/send</code> with <code>Content-Type: application/json</code>.</div></li>
+      <li><div>Select your sender WhatsApp account with <code>senderAccount</code> (e.g. <code>account_1</code>).</div></li>
+      <li><div>Pass <code>recipient</code> and <code>content</code> (supports Bengali, English, emojis, and multi-line text).</div></li>
     </ol>
   </section>
 
@@ -186,8 +184,8 @@
 
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem;">
       <!-- Images -->
-      <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem;">
-        <h3 style="font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+      <div style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem;">
+        <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
           <span>🖼️ Image Messages</span>
         </h3>
         <ul style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6; margin-left: 1.25rem; margin-bottom: 1rem;">
@@ -202,8 +200,8 @@
       </div>
 
       <!-- Videos -->
-      <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem;">
-        <h3 style="font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+      <div style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem;">
+        <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
           <span>🎥 Video Messages</span>
         </h3>
         <ul style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6; margin-left: 1.25rem; margin-bottom: 1rem;">
@@ -235,7 +233,7 @@
     </p>
 
     <div style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.25rem;">
-      <h4 style="font-size: 0.95rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem;">Supported Document Extensions:</h4>
+      <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem;">Supported Document Extensions:</h4>
       <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
         <span class="badge badge-info">.pdf (Acrobat)</span>
         <span class="badge badge-info">.docx / .doc (Word)</span>
@@ -247,13 +245,12 @@
       </div>
     </div>
 
-    <h4 style="font-size: 0.9rem; font-weight: 700; color: #fff; margin-bottom: 0.4rem;">How to Send Documents via Web Composer:</h4>
+    <h4 style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.4rem;">How to Send Documents via Web Composer:</h4>
     <ol class="instructions-list" style="margin-left: 0.5rem;">
-      <li><div>Open <a href="/messages/send" style="color: var(--text-accent);">Send Message</a> and switch to the <strong>📄 Document</strong> tab.</div></li>
-      <li><div>Select or drag-and-drop your file (e.g. <code>report.pdf</code>).</div></li>
-      <li><div><em>(Optional)</em> In the <strong>Custom File Display Name</strong> field, enter the desired display name e.g. <code>Official_Audit_Report.pdf</code>.</div></li>
-      <li><div><em>(Optional)</em> Add a caption message accompanying the file.</div></li>
-      <li><div>Click <strong>🚀 Dispatch Message Now</strong>. Delivery is logged in real-time under Message History.</div></li>
+      <li><div>Send a <code>multipart/form-data</code> request to <code>POST /api/messages/send</code>.</div></li>
+      <li><div>Attach your file using the <code>file</code> or <code>media</code> field (e.g. <code>report.pdf</code>).</div></li>
+      <li><div><em>(Optional)</em> Pass <code>customFileName</code> to set the display filename (e.g. <code>Official_Audit_Report.pdf</code>).</div></li>
+      <li><div><em>(Optional)</em> Add a <code>content</code> caption accompanying the file. Delivery is logged under <a href="/messages/history" style="color: var(--text-accent);">Message History</a>.</div></li>
     </ol>
   </section>
 
@@ -279,15 +276,15 @@
     </div>
 
     <!-- Easy Mode Highlights -->
-    <div style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(3, 7, 18, 0.9) 100%); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 2rem;">
+    <div style="background: linear-gradient(135deg, #ecfdf5 0%, #f8fafc 100%); border: 1px solid #a7f3d0; border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 2rem;">
       <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
         <span class="badge badge-success" style="font-weight: 800;">⚡ SIMPLIFIED UNIVERSAL API</span>
-        <span style="color: #fff; font-weight: 700; font-size: 1rem;">Send Anything with 1 Simple Request</span>
+        <span style="color: var(--text-primary); font-weight: 700; font-size: 1rem;">Send Anything with 1 Simple Request</span>
       </div>
-      <p style="font-size: 0.88rem; color: #cbd5e1; line-height: 1.6; margin-bottom: 0.75rem;">
+      <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 0.75rem;">
         No complicated rules: <strong>Text is optional</strong> when you attach any file, and <strong>file is optional</strong> when you send text. You can upload <strong>Images, Videos, Audios, or Documents</strong>—the API automatically detects the file type!
       </p>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; font-size: 0.8rem; color: #94a3b8; margin-bottom: 1rem;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 1rem;">
         <div>✅ <strong>Recipient:</strong> <code>recipient</code> or <code>phone</code></div>
         <div>✅ <strong>Text / Caption:</strong> <code>message</code> or <code>content</code> (Optional with files)</div>
         <div>✅ <strong>Attachment:</strong> <code>file</code> or <code>media</code> (Any format: MP3, MP4, PDF, PNG, etc.)</div>
@@ -323,7 +320,7 @@ console.log('Result:', data);</code></pre>
     <div style="margin-bottom: 2rem;">
       <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
         <span class="badge badge-success" style="font-weight: 800; font-size: 0.8rem;">POST</span>
-        <code style="font-size: 0.95rem; font-weight: 700; color: #fff;">/api/messages/send</code>
+        <code style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary);">/api/messages/send</code>
         <span style="color: var(--text-muted); font-size: 0.82rem;">— Send Text Message (Unicode &amp; Bengali)</span>
       </div>
 
@@ -371,7 +368,7 @@ print(response.json())</code></pre>
     <div style="margin-bottom: 2rem;">
       <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
         <span class="badge badge-success" style="font-weight: 800; font-size: 0.8rem;">POST</span>
-        <code style="font-size: 0.95rem; font-weight: 700; color: #fff;">/api/messages/send</code>
+        <code style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary);">/api/messages/send</code>
         <span style="color: var(--text-muted); font-size: 0.82rem;">— Send Image with Caption (multipart/form-data)</span>
       </div>
 
@@ -394,7 +391,7 @@ print(response.json())</code></pre>
     <div style="margin-bottom: 2rem;">
       <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
         <span class="badge badge-success" style="font-weight: 800; font-size: 0.8rem;">POST</span>
-        <code style="font-size: 0.95rem; font-weight: 700; color: #fff;">/api/messages/send</code>
+        <code style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary);">/api/messages/send</code>
         <span style="color: var(--text-muted); font-size: 0.82rem;">— Send Document (PDF/Doc/Zip) with Custom Filename</span>
       </div>
 
@@ -442,7 +439,7 @@ fetch('http://localhost:4000/api/messages/send', {
     <div style="margin-bottom: 1rem;">
       <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
         <span class="badge badge-info" style="font-weight: 800; font-size: 0.8rem;">GET</span>
-        <code style="font-size: 0.95rem; font-weight: 700; color: #fff;">/api/whatsapp/accounts</code>
+        <code style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary);">/api/whatsapp/accounts</code>
         <span style="color: var(--text-muted); font-size: 0.82rem;">— Query Active Account Channels &amp; Server Safe Capacity</span>
       </div>
 
@@ -469,7 +466,7 @@ fetch('http://localhost:4000/api/messages/send', {
 
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem;">
       <div>
-        <h3 style="font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem;">Phone Number Formats Accepted:</h3>
+        <h3 style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem;">Phone Number Formats Accepted:</h3>
         <ul style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.7; margin-left: 1.25rem;">
           <li><strong>Bangladesh:</strong> <code>+88017XXXXXXXX</code>, <code>88017XXXXXXXX</code>, or local <code>017XXXXXXXX</code> (auto-normalized to E.164).</li>
           <li><strong>International:</strong> Full country code without spaces (e.g. <code>+12025550199</code>, <code>+447911123456</code>).</li>
@@ -478,7 +475,7 @@ fetch('http://localhost:4000/api/messages/send', {
       </div>
 
       <div>
-        <h3 style="font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem;">Duplicate Prevention (Idempotency):</h3>
+        <h3 style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem;">Duplicate Prevention (Idempotency):</h3>
         <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6;">
           To prevent accidentally sending duplicate WhatsApp messages during network retries or repeated webhook triggers, pass an <code>idempotencyKey</code> (UUID string).
           If the key has already been dispatched, WhatsFlow Pro returns the existing message record immediately without re-sending.
@@ -521,7 +518,7 @@ fetch('http://localhost:4000/api/messages/send', {
   }
   .btn-copy-code:hover {
     background: rgba(16, 185, 129, 0.25);
-    color: #fff;
+    color: var(--text-primary);
   }
   .code-box-container pre {
     margin: 0;

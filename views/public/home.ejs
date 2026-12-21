@@ -1,0 +1,375 @@
+<style>
+  .hero-section {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border-bottom: 1px solid #e2e8f0;
+    padding: 4.5rem 0 4rem;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.85rem;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-radius: 9999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #047857;
+    margin-bottom: 1.25rem;
+  }
+
+  .hero-badge-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+  }
+
+  .hero-title {
+    font-size: 2.75rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    color: #0f172a;
+    margin-bottom: 1.15rem;
+  }
+
+  .hero-subtitle {
+    font-size: 1.05rem;
+    color: #475569;
+    line-height: 1.7;
+    margin-bottom: 1.85rem;
+    max-width: 560px;
+  }
+
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+
+  .hero-trust-row {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+    color: #64748b;
+    font-weight: 600;
+  }
+
+  .hero-trust-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .hero-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 1.5rem;
+    box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.1), 0 0 0 1px rgba(15, 23, 42, 0.02);
+  }
+
+  .hero-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: #ecfdf5;
+    color: #047857;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.25rem 0.65rem;
+    border-radius: 9999px;
+  }
+
+  .metric-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .metric-tile {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 0.9rem 1rem;
+  }
+
+  .metric-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .metric-val {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-top: 0.2rem;
+  }
+
+  .code-preview {
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 12px;
+    padding: 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.76rem;
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+
+  .features-section {
+    padding: 4rem 0 1rem;
+  }
+
+  .section-head {
+    text-align: center;
+    max-width: 640px;
+    margin: 0 auto 2.75rem;
+  }
+
+  .section-head h2 {
+    font-size: 1.9rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.65rem;
+  }
+
+  .section-head p {
+    color: #475569;
+    font-size: 0.96rem;
+  }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+
+  .feature-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .feature-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+  }
+
+  .feature-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    background: #ecfdf5;
+    color: #059669;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+  }
+
+  .feature-card h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 0.45rem;
+  }
+
+  .feature-card p {
+    font-size: 0.87rem;
+    color: #475569;
+    line-height: 1.6;
+  }
+
+  .compliance-box {
+    margin-top: 3rem;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 1.75rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 900px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+    .feature-grid {
+      grid-template-columns: 1fr;
+    }
+    .hero-title {
+      font-size: 2.1rem;
+    }
+  }
+</style>
+
+<section class="hero-section">
+  <div class="pub-container hero-grid">
+    <div>
+      <div class="hero-badge">
+        <span class="hero-badge-dot"></span>
+        <span>Enterprise Messaging &amp; Audit Infrastructure</span>
+      </div>
+
+      <h1 class="hero-title">Reliable Business Messaging Gateway for Automated Workflows</h1>
+
+      <p class="hero-subtitle">
+        <%= appName %> provides a private, organization-owned REST API gateway for transactional alerts, invoices, PDF reports, and delivery verification with persistent MongoDB audit logging.
+      </p>
+
+      <div class="hero-actions">
+        <a href="/auth/pin" class="pub-btn pub-btn-emerald" style="padding: 0.78rem 1.45rem; font-size: 0.92rem;">
+          <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+          <span>Operator Console Sign In</span>
+        </a>
+        <a href="/security" class="pub-btn pub-btn-outline" style="padding: 0.78rem 1.35rem; font-size: 0.92rem;">
+          Security &amp; Compliance
+        </a>
+      </div>
+
+      <div class="hero-trust-row">
+        <div class="hero-trust-item">
+          <svg width="16" height="16" fill="none" stroke="#059669" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/></svg>
+          <span>PIN-Gated Private Workspace</span>
+        </div>
+        <div class="hero-trust-item">
+          <svg width="16" height="16" fill="none" stroke="#059669" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/></svg>
+          <span>MongoDB Audit Trail</span>
+        </div>
+        <div class="hero-trust-item">
+          <svg width="16" height="16" fill="none" stroke="#059669" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/></svg>
+          <span>Zero External Tracking</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-card">
+      <div class="hero-card-header">
+        <div>
+          <div style="font-size: 0.76rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em;">Gateway Telemetry</div>
+          <div style="font-size: 1rem; font-weight: 800; color: #0f172a;">API Health &amp; Encryption</div>
+        </div>
+        <span class="status-chip">
+          <span style="width: 7px; height: 7px; border-radius: 50%; background: #10b981;"></span>
+          Operational
+        </span>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric-tile">
+          <div class="metric-label">Access Control</div>
+          <div class="metric-val">6-Digit PIN</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-label">Transport</div>
+          <div class="metric-val">TLS / WSS</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-label">Persistence</div>
+          <div class="metric-val">WiredTiger</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-label">Crawler Policy</div>
+          <div class="metric-val">Private / Noindex</div>
+        </div>
+      </div>
+
+      <div class="code-preview">
+        <div style="color: #94a3b8; margin-bottom: 0.35rem;">// Authenticated API Dispatch Example</div>
+        <div><span style="color: #34d399;">POST</span> /api/messages/send</div>
+        <div><span style="color: #38bdf8;">x-api-pin:</span> &lt;authorized_operator_pin&gt;</div>
+        <div><span style="color: #38bdf8;">Content-Type:</span> application/json</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features-section">
+  <div class="pub-container">
+    <div class="section-head">
+      <h2>Designed for Security, Transparency &amp; Control</h2>
+      <p>Built exclusively for authorized internal business messaging, CRM notifications, and verified document dispatch.</p>
+    </div>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+        </div>
+        <h3>Private Access Boundary</h3>
+        <p>All operational dashboards, channel controls, and message logs are isolated behind strict session-scoped PIN authentication and bot-exclusion headers.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" style="background: #eff6ff; color: #2563eb;">
+          <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+        </div>
+        <h3>Immutable Delivery Audit Logs</h3>
+        <p>Every outbound API dispatch, status change, and system event is recorded in MongoDB with timestamped delivery receipts and idempotency safeguards.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" style="background: #f5f3ff; color: #7c3aed;">
+          <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+          </svg>
+        </div>
+        <h3>Workspace Privacy Mode</h3>
+        <p>Built-in Privacy Hide Mode masks sensitive recipient numbers and message previews on screen so operators can monitor systems safely in any environment.</p>
+      </div>
+    </div>
+
+    <div class="compliance-box">
+      <div style="max-width: 720px;">
+        <h3 style="font-size: 1.05rem; font-weight: 700; color: #0f172a; margin-bottom: 0.3rem;">Independent Software Disclosure</h3>
+        <p style="font-size: 0.86rem; color: #475569; line-height: 1.6;">
+          <%= appName %> is a private, self-hosted automation tool operated strictly by its owner for business notifications. It does not collect public user credentials, never displays public advertisements, and operates transparently under our <a href="/privacy" style="color: #059669; font-weight: 600;">Privacy Policy</a> and <a href="/terms" style="color: #059669; font-weight: 600;">Terms of Service</a>.
+        </p>
+      </div>
+      <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+        <a href="/privacy" class="pub-btn pub-btn-outline">Privacy Policy</a>
+        <a href="/terms" class="pub-btn pub-btn-outline">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</section>

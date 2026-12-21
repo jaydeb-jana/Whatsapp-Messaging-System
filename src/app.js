@@ -12,6 +12,7 @@ const { generalLimiter } = require('./middleware/rateLimiter');
 const { notFoundHandler, globalErrorHandler } = require('./middleware/errorHandler');
 
 const authRoutes = require('./routes/authRoutes');
+const publicRoutes = require('./routes/publicRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const whatsappRoutes = require('./routes/whatsappRoutes');
 const messageRoutes = require('./routes/messageRoutes');
@@ -72,8 +73,14 @@ app.use((req, res, next) => {
   next();
 });
 
-// Authentication / PIN Routes (Publicly accessible)
-app.use('/auth', authRoutes);
+// Public Corporate Landing, Legal & Crawler Routes (Trusted Public Layer)
+app.use('/', publicRoutes);
+
+// Authentication / PIN Routes (Private Operator Gate with noindex)
+app.use('/auth', (req, res, next) => {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet');
+  next();
+}, authRoutes);
 
 // PIN Protection Barrier: Protects all subsequent dashboard, messaging & API routes
 app.use(pinAuthMiddleware);

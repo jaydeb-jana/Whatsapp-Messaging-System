@@ -35,11 +35,14 @@ exports.renderHistory = async (req, res, next) => {
       search
     });
 
+    const stats = await messageService.getStats();
+
     res.render('messages/history', {
       title: 'Message History & Audit',
       page: 'history',
       statusInfo,
       history: historyData,
+      stats,
       query: { page, status, type, search }
     });
   } catch (err) {
@@ -149,6 +152,102 @@ exports.getMessageById = async (req, res) => {
       success: false,
       error: err.message
     });
+  }
+};
+
+exports.renderChat = async (req, res, next) => {
+  try {
+    const statusInfo = baileysService.getStatus();
+    const accounts = baileysService.getAddedAccounts();
+    const connectedAccounts = baileysService.getConnectedAccounts();
+    const initialRecipient = req.query.to || '';
+
+    res.render('messages/chat', {
+      title: 'Send Message & Chats',
+      page: 'send',
+      statusInfo,
+      accounts,
+      connectedAccounts,
+      initialRecipient
+    });
+  } catch (err) {
+    logger.error('Error rendering chat workspace:', err);
+    next(err);
+  }
+};
+
+exports.getConversationsApi = async (req, res) => {
+  try {
+    const search = (req.query.search || '').trim();
+    const matchStage = search
+      ? {
+          $or: [
+            { recipient: { $regex: search, $options: 'i' } },
+            { content: { $regex: search, $options: 'i' } },
+            { fileName: { $regex: search, $options: 'i' } }
+          ]
+        }
+      : {};
+
+    const conversations = await Message.aggregate([
+      ...(Object.keys(matchStage).length ? [{ $match: matchStage }] : []),
+      { $sort: { createdAt: -1 } },
+      {
+        $group: {
+          _id: '$recipient',
+          recipient: { $first: '$recipient' },
+          recipientJid: { $first: '$recipientJid' },
+          lastMessage: { $first: '$content' },
+          lastFileName: { $first: '$fileName' },
+          lastType: { $first: '$messageType' },
+          lastStatus: { $first: '$status' },
+          lastMessageAt: { $first: '$createdAt' },
+          senderSessionId: { $first: '$senderSessionId' },
+          country: { $first: '$metadata.country' },
+          messageCount: { $sum: 1 }
+        }
+      },
+      { $sort: { lastMessageAt: -1 } },
+      { $limit: 100 }
+    ]);
+
+    return res.json({
+      success: true,
+      conversations
+    });
+  } catch (err) {
+    logger.error('Error fetching conversations:', err.message);
+    return res.status(500).json({ success: false, error: err.message });
+  }
+};
+
+exports.getConversationMessagesApi = async (req, res) => {
+  try {
+    const rawRecipient = decodeURIComponent(req.params.recipient || '').trim();
+    if (!rawRecipient) {
+      return res.status(400).json({ success: false, error: 'Recipient is required.' });
+    }
+    const digitsOnly = rawRecipient.replace(/\D/g, '');
+    const conditions = [{ recipient: rawRecipient }];
+    if (digitsOnly) {
+      conditions.push({ recipient: `+${digitsOnly}` });
+      conditions.push({ recipient: digitsOnly });
+      conditions.push({ recipientJid: `${digitsOnly}@s.whatsapp.net` });
+    }
+
+    const messages = await Message.find({ $or: conditions })
+      .sort({ createdAt: 1 })
+      .limit(200)
+      .lean();
+
+    return res.json({
+      success: true,
+      recipient: rawRecipient,
+      messages
+    });
+  } catch (err) {
+    logger.error('Error fetching conversation messages:', err.message);
+    return res.status(500).json({ success: false, error: err.message });
   }
 };
 

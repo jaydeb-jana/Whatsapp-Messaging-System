@@ -63,13 +63,14 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     tr.innerHTML = `
-      <td><span class="table-recipient">${data.recipient}</span></td>
+      <td><span class="table-recipient" data-sensitive="phone">${data.recipient}</span></td>
       <td><span class="badge badge-info">${iconMap[data.messageType] || data.messageType}</span></td>
-      <td><span class="table-content-preview">${data.content || (status === 'failed' ? data.error : 'Media Dispatch')}</span></td>
+      <td><span class="table-content-preview" data-sensitive="message">${data.content || (status === 'failed' ? data.error : 'Media Dispatch')}</span></td>
       <td>${statusBadge}</td>
       <td style="font-size:0.75rem; color:var(--text-muted);">Just now</td>
     `;
 
     recentTableBody.insertBefore(tr, recentTableBody.firstChild);
+    if (window.applyPrivacyMasking) window.applyPrivacyMasking();
   }
 });
