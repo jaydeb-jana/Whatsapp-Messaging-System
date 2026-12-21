@@ -28,3 +28,9 @@
 - Custom port: Configured in `.env` (`PORT=4000`).
 - PIN Authentication: 6-digit security PIN (`APP_PIN=123456` in `.env`).
 - Session Guard: Refreshing keeps the session unlocked; closing the tab/window clears session storage and requires PIN re-entry.
+
+## 6. MongoDB-First Session Persistence (Strict Requirement)
+- Every WhatsApp account session (`creds.json` + Signal keys) **MUST** be stored in MongoDB (`WhatsAppAuthState` collection) using `useMongoAuthState` (`src/services/whatsapp/mongoAuthState.js`).
+- MongoDB is the single source of truth; local disk is used only as a fallback when MongoDB is temporarily unreachable or for one-time legacy import.
+- Never replace `useMongoAuthState` with disk-only `useMultiFileAuthState`.
+- On reconnect/logout, always purge the old session from MongoDB (`clearMongoSession`) before starting a fresh socket.

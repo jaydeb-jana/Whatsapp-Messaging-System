@@ -49,46 +49,49 @@ async function useMongoAuthState(sessionId = 'account_1') {
     return null;
   };
 
-  // Helper to write data to both MongoDB and local disk
+  // Helper to write data strictly to MongoDB first (primary source of truth)
   const writeData = async (data, file) => {
     const keyId = fixFileName(file);
     const raw = JSON.stringify(data, BufferJSON.replacer);
 
-    // 1. Write to local disk cache for instant I/O
-    try {
-      const filePath = path.join(folder, keyId);
-      fs.writeFileSync(filePath, raw, 'utf-8');
-    } catch (fsErr) {
-      logger.warn(`[${sessionId}] Failed to write disk cache for ${keyId}:`, fsErr.message);
-    }
-
-    // 2. Persist to MongoDB database
-    try {
-      if (mongoose.connection.readyState === 1) {
+    // 1. Persist directly to MongoDB database (awaited)
+    if (mongoose.connection.readyState === 1) {
+      try {
         await WhatsAppAuthState.updateOne(
           { sessionId, keyId },
           { $set: { data: raw, updatedAt: new Date() } },
           { upsert: true }
         );
+        return;
+      } catch (dbErr) {
+        logger.error(`[${sessionId}] Failed to persist auth key ${keyId} to MongoDB:`, dbErr.message);
+        throw dbErr;
       }
-    } catch (dbErr) {
-      logger.warn(`[${sessionId}] Failed to persist auth key ${keyId} to MongoDB:`, dbErr.message);
+    }
+
+    // 2. Fallback only when MongoDB is temporarily disconnected
+    try {
+      const filePath = path.join(folder, keyId);
+      fs.writeFileSync(filePath, raw, 'utf-8');
+    } catch (fsErr) {
+      logger.warn(`[${sessionId}] Failed to write fallback cache for ${keyId}:`, fsErr.message);
     }
   };
 
-  // Helper to remove data from MongoDB and local disk
+  // Helper to remove data from MongoDB (primary) and any legacy local file
   const removeData = async (file) => {
     const keyId = fixFileName(file);
-    try {
-      const filePath = path.join(folder, keyId);
-      if (fs.existsSync(filePath)) {
-        fs.unlinkSync(filePath);
-      }
-    } catch (e) {}
 
     try {
       if (mongoose.connection.readyState === 1) {
         await WhatsAppAuthState.deleteOne({ sessionId, keyId });
+      }
+    } catch (e) {}
+
+    try {
+      const filePath = path.join(folder, keyId);
+      if (fs.existsSync(filePath)) {
+        fs.unlinkSync(filePath);
       }
     } catch (e) {}
   };

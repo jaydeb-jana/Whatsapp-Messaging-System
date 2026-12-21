@@ -16,3 +16,8 @@ All user-facing interface text in views, templates, CSS, and JS must be written 
 - Multi-Account WhatsApp (5 slots max) with Baileys v7.
 - Embedded MongoDB or MongoDB URI.
 - Port 4000.
+
+### 4. MongoDB-First WhatsApp Session Storage (Strict Requirement)
+- Every WhatsApp session (`creds.json` and all Baileys Signal keys) **MUST** be stored in MongoDB (`WhatsAppAuthState` collection) via `src/services/whatsapp/mongoAuthState.js` (`useMongoAuthState`).
+- Never revert to local disk-only `useMultiFileAuthState` — Render/cloud filesystems are ephemeral and wipe local files on restart/redeploy.
+- Disconnecting/reconnecting explicitly purges old session keys from MongoDB (`clearMongoSession`) before opening a fresh session.
