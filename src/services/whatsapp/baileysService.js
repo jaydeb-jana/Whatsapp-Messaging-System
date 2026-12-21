@@ -43,6 +43,7 @@ class SingleAccountSession {
     this.silentLogger = pino({ level: 'silent' });
     this.broadcast = ioCallback;
     this.isAdded = hasExistingSession(this.sessionId);
+    this.disconnectReason = null;
   }
 
   getStatus() {
@@ -56,6 +57,7 @@ class SingleAccountSession {
       connecting: this.status === 'connecting',
       reconnecting: this.status === 'reconnecting',
       accountInfo: this.accountInfo,
+      disconnectReason: this.disconnectReason,
       qrDataUrl: this.status === 'connected' ? null : this.qrDataUrl,
       qrTimestamp: this.qrTimestamp,
       qrExpirySeconds: this.qrExpirySeconds,
@@ -239,6 +241,7 @@ class SingleAccountSession {
           };
 
           this.isAdded = true;
+          this.disconnectReason = null;
           logger.success(`[${this.label}] Connected successfully! Account: ${this.accountInfo.name} (${this.accountInfo.formattedPhone})`);
 
           await this.updateDatabase('connected', {
@@ -287,7 +290,9 @@ class SingleAccountSession {
           }
 
           if (isRemoteLogout) {
-            // Logged out from mobile phone: permanently remove account from website, MongoDB, and disk
+            // Logged out from mobile phone:
+            // Purge auth credentials immediately so no invalid session remains,
+            // but KEEP the slot visible on the dashboard so the user can either Login Again or Delete it.
             if (this.reconnectTimeout) {
               clearTimeout(this.reconnectTimeout);
               this.reconnectTimeout = null;
@@ -303,9 +308,10 @@ class SingleAccountSession {
             }
 
             this.status = 'disconnected';
-            this.isAdded = false;
+            this.isAdded = true;
             this.isPendingPairing = false;
             this.accountInfo = null;
+            this.disconnectReason = 'Logged out from mobile device';
             this.qrCode = null;
             this.qrDataUrl = null;
             this.pairingCode = null;
@@ -317,22 +323,17 @@ class SingleAccountSession {
             if (this.sessionId === 'account_1') {
               await clearMongoSession('default', true);
             }
-            try {
-              if (mongoose.connection.readyState === 1) {
-                await WhatsAppSession.deleteMany({ sessionId: this.sessionId });
-                if (this.sessionId === 'account_1') {
-                  await WhatsAppSession.deleteMany({ sessionId: 'default' });
-                }
-              }
-            } catch (dbErr) {
-              logger.warn(`[${this.label}] Failed to delete WhatsAppSession on remote logout:`, dbErr.message);
-            }
 
-            logger.info(`[${this.label}] Logged out from mobile device. Permanently removed from website, MongoDB, and disk.`);
+            await this.updateDatabase('disconnected', {
+              disconnectedAt: new Date(),
+              'metadata.disconnectReason': 'Logged out from mobile device'
+            });
+
+            logger.info(`[${this.label}] Logged out from mobile device. Auth keys purged; slot kept visible for Reconnect or Delete.`);
 
             await this.logActivity(
               'Logged Out from Phone',
-              'Account was logged out from mobile device and permanently removed from database',
+              'Account was logged out from mobile device. Auth keys purged; awaiting Reconnect or Delete.',
               'warn'
             );
 
@@ -341,13 +342,8 @@ class SingleAccountSession {
               sessionId: this.sessionId,
               label: this.label,
               status: 'disconnected',
-              reason: 'Logged out from mobile device'
-            });
-            this.broadcast('whatsapp:account_removed', {
-              slot: this.slot,
-              sessionId: this.sessionId,
-              label: this.label,
-              reason: 'remote_logout'
+              reason: 'Logged out from mobile device',
+              disconnectReason: 'Logged out from mobile device'
             });
             this.broadcast('whatsapp:account_update', this.getStatus());
           } else if (this.isExplicitDisconnect) {
@@ -916,6 +912,7 @@ class MultiAccountBaileysService {
     try {
       if (mongoose.connection.readyState === 1) {
         const dbSessionIds = await WhatsAppAuthState.distinct('sessionId');
+        const dbSessions = await WhatsAppSession.find({}, { sessionId: 1, status: 1, metadata: 1 }).lean();
         for (const sid of dbSessionIds) {
           const match = /^account_(\d+)$/.exec(sid);
           if (match) {
@@ -923,6 +920,14 @@ class MultiAccountBaileysService {
             if (slotNum > highestSlotToScan) highestSlotToScan = slotNum;
           }
         }
+        for (const doc of dbSessions) {
+          const match = /^account_(\d+)$/.exec(doc.sessionId || '');
+          if (match) {
+            const slotNum = parseInt(match[1], 10);
+            if (slotNum > highestSlotToScan) highestSlotToScan = slotNum;
+          }
+        }
+        this._cachedDbSessions = new Map(dbSessions.map(d => [d.sessionId, d]));
       }
     } catch (err) {
       // ignore
@@ -955,6 +960,14 @@ class MultiAccountBaileysService {
           logger.warn(`Failed to auto-restore Account #${slot}:`, err.message);
         });
         restoredCount++;
+      } else if (this._cachedDbSessions && this._cachedDbSessions.has(sessionId)) {
+        // Keep logged-out / disconnected accounts visible so user can Login Again or Delete
+        const dbDoc = this._cachedDbSessions.get(sessionId);
+        const session = this.ensureSlot(slot);
+        session.isAdded = true;
+        session.status = 'disconnected';
+        session.disconnectReason = dbDoc?.metadata?.disconnectReason || 'Disconnected';
+        logger.info(`Restored Account #${slot} (${sessionId}) as [${session.disconnectReason}] — awaiting Reconnect or Delete.`);
       }
     }
     if (restoredCount === 0) {

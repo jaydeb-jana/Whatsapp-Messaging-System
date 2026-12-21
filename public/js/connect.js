@@ -550,7 +550,8 @@ document.addEventListener('DOMContentLoaded', () => {
         phone.textContent = slotData.accountInfo ? (slotData.accountInfo.formattedPhone || slotData.accountInfo.name) : 'Connected';
         phone.style.color = 'var(--text-accent)';
       } else if (slotData.status === 'disconnected') {
-        phone.textContent = 'Disconnected';
+        const reasonText = (slotData.disconnectReason || slotData.reason || '').toLowerCase();
+        phone.textContent = reasonText.includes('logged out') ? 'Logged out' : 'Disconnected';
         phone.style.color = '#f87171';
       } else {
         phone.textContent = 'Connecting...';
@@ -834,17 +835,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (data && data.sessionId) {
         const card = document.getElementById(`card-${data.sessionId}`);
         if (card) card.remove();
-
-        if (data.reason === 'remote_logout') {
-          if (window.showToast) {
-            window.showToast(`[${data.label || 'Account'}] Logged out from mobile device and removed.`, 'warn');
-          }
-          // Reload briefly so active slot view and empty state stay perfectly in sync
-          setTimeout(() => {
-            window.location.href = '/whatsapp/connect';
-          }, 900);
-          return;
-        }
       }
       refreshAccountsSummary();
     });

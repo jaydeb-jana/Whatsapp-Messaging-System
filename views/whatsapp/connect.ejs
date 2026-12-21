@@ -100,7 +100,7 @@
           <% if (acc.connected) { %>
             <%= acc.accountInfo ? (acc.accountInfo.formattedPhone || acc.accountInfo.name) : 'Connected' %>
           <% } else if (acc.status === 'disconnected') { %>
-            Disconnected
+            <%= (acc.disconnectReason && acc.disconnectReason.toLowerCase().includes('logged out')) ? 'Logged out' : 'Disconnected' %>
           <% } else { %>
             Connecting...
           <% } %>
