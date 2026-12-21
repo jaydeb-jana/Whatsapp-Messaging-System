@@ -14,7 +14,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalAuthenticatingView = document.getElementById('modal-authenticating-view');
   const modalSuccessView = document.getElementById('modal-success-view');
   const modalMethodTabs = document.getElementById('pairing-method-tabs');
-  const modalFooter = document.getElementById('qr-modal-footer');
   const authStatusTitle = document.getElementById('auth-status-title');
   const authStatusSubtitle = document.getElementById('auth-status-subtitle');
   const authStep2 = document.getElementById('auth-step-2');
@@ -62,7 +61,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (modalQrView) modalQrView.style.display = 'none';
     if (modalPhoneView) modalPhoneView.style.display = 'none';
     if (modalSuccessView) modalSuccessView.style.display = 'none';
-    if (modalFooter) modalFooter.style.display = 'none';
     if (modalAuthenticatingView) modalAuthenticatingView.style.display = 'block';
 
     if (modalTitle) modalTitle.textContent = 'Logging in...';
@@ -101,7 +99,6 @@ document.addEventListener('DOMContentLoaded', () => {
     isAuthenticating = false;
     if (modalAuthenticatingView) modalAuthenticatingView.style.display = 'none';
     if (modalMethodTabs) modalMethodTabs.style.display = 'flex';
-    if (modalFooter) modalFooter.style.display = 'flex';
     if (authStep2) {
       authStep2.classList.remove('done');
       authStep2.classList.add('active');
@@ -786,7 +783,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (modalMethodTabs) modalMethodTabs.style.display = 'none';
         if (modalAuthenticatingView) modalAuthenticatingView.style.display = 'none';
-        if (modalFooter) modalFooter.style.display = 'none';
         if (modalQrView) modalQrView.style.display = 'none';
         if (modalPhoneView) modalPhoneView.style.display = 'none';
         if (modalTitle) modalTitle.textContent = 'Account Linked!';
