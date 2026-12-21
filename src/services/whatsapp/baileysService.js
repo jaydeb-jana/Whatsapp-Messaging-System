@@ -167,7 +167,8 @@ class SingleAccountSession {
         connectTimeoutMs: 60000,
         keepAliveIntervalMs: 25000,
         emitOwnEvents: false,
-        syncFullHistory: false
+        syncFullHistory: false,
+        shouldSyncHistoryMessage: () => false
       });
 
       this.socket.ev.on('creds.update', saveCreds);
