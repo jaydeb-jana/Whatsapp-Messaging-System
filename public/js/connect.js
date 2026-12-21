@@ -163,8 +163,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (modalTitle) modalTitle.textContent = 'Link New WhatsApp Account';
       if (modalSubtitle) {
         modalSubtitle.textContent = data.exceedsSafeLimit
-          ? `Choose QR code or Phone Number (Channel #${data.slot} • Safe Advisory: ${data.safeMaxAccounts})`
-          : `Choose QR code or Phone Number to pair your device (Channel ${data.slot} • ${maxAccounts} Safe)`;
+          ? `Channel #${data.slot} • Safe advisory: ${data.safeMaxAccounts} accounts`
+          : `Pair via QR code or Phone Number (Channel #${data.slot})`;
       }
       if (modalSlotNum) modalSlotNum.textContent = data.slot;
 
