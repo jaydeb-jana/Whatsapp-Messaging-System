@@ -6,6 +6,7 @@
   let conversations = [];
   let activeRecipient = null;
   let selectedFile = null;
+  let selectedMessageType = null;
 
   const workspace = document.getElementById('chat-workspace');
   const listEl = document.getElementById('chat-conversation-list');
@@ -19,9 +20,17 @@
   const messagesArea = document.getElementById('chat-messages-area');
   const composerForm = document.getElementById('chat-composer-form');
   const messageInput = document.getElementById('chat-message-input');
-  const fileInput = document.getElementById('chat-file-input');
+  const fileInputs = {
+    image: document.getElementById('chat-file-image'),
+    video: document.getElementById('chat-file-video'),
+    audio: document.getElementById('chat-file-audio'),
+    document: document.getElementById('chat-file-document')
+  };
+  const attachMenu = document.getElementById('chat-attach-menu');
+  const attachWrapper = document.getElementById('chat-attach-wrapper');
   const attachmentPreview = document.getElementById('chat-attachment-preview');
   const attachmentName = document.getElementById('chat-attachment-name');
+  const attachmentTypeBadge = document.getElementById('chat-attachment-type-badge');
   const senderSelect = document.getElementById('chat-sender-select');
   const sendBtn = document.getElementById('btn-chat-send');
 
@@ -296,23 +305,90 @@
     if (messageInput) messageInput.focus();
   };
 
+  function getFileExt(name) {
+    const idx = String(name || '').lastIndexOf('.');
+    return idx >= 0 ? String(name).slice(idx).toLowerCase() : '';
+  }
+
+  function isValidFileForType(file, type) {
+    if (type === 'document') return true; // Any file allowed as Document
+    const mime = (file.type || '').toLowerCase();
+    const ext = getFileExt(file.name);
+    if (type === 'image') {
+      return mime.startsWith('image/') || ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp', '.svg'].includes(ext);
+    }
+    if (type === 'video') {
+      return mime.startsWith('video/') || ['.mp4', '.3gp', '.mov', '.mkv', '.avi', '.webm'].includes(ext);
+    }
+    if (type === 'audio') {
+      return mime.startsWith('audio/') || ['.mp3', '.wav', '.ogg', '.m4a', '.aac', '.opus', '.flac'].includes(ext);
+    }
+    return false;
+  }
+
+  window.toggleChatAttachMenu = () => {
+    if (!attachMenu) return;
+    attachMenu.style.display = attachMenu.style.display === 'none' ? 'flex' : 'none';
+  };
+
+  window.closeChatAttachMenu = () => {
+    if (attachMenu) attachMenu.style.display = 'none';
+  };
+
+  window.triggerChatAttach = (type) => {
+    window.closeChatAttachMenu();
+    const input = fileInputs[type];
+    if (input) {
+      input.value = '';
+      input.click();
+    }
+  };
+
   window.clearChatAttachment = () => {
     selectedFile = null;
-    if (fileInput) fileInput.value = '';
+    selectedMessageType = null;
+    Object.values(fileInputs).forEach((inp) => {
+      if (inp) inp.value = '';
+    });
     if (attachmentPreview) attachmentPreview.style.display = 'none';
   };
 
-  if (fileInput) {
-    fileInput.addEventListener('change', () => {
-      if (fileInput.files && fileInput.files[0]) {
-        selectedFile = fileInput.files[0];
-        if (attachmentName) attachmentName.textContent = selectedFile.name;
+  Object.entries(fileInputs).forEach(([type, input]) => {
+    if (!input) return;
+    input.addEventListener('change', () => {
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        if (!isValidFileForType(file, type)) {
+          input.value = '';
+          const label = type.charAt(0).toUpperCase() + type.slice(1);
+          if (window.showToast) {
+            window.showToast(`Only ${label.toLowerCase()} files are allowed for ${label}. Use Document to send any file.`, 'warn');
+          }
+          return;
+        }
+        selectedFile = file;
+        selectedMessageType = type;
+        if (attachmentName) attachmentName.textContent = file.name;
+        if (attachmentTypeBadge) {
+          attachmentTypeBadge.textContent = type.toUpperCase();
+          attachmentTypeBadge.className = `chat-attach-type-badge badge-${type}`;
+        }
         if (attachmentPreview) attachmentPreview.style.display = 'flex';
       } else {
         window.clearChatAttachment();
       }
     });
-  }
+  });
+
+  // Close attachment menu when clicking outside or pressing Escape
+  document.addEventListener('click', (e) => {
+    if (attachMenu && attachMenu.style.display !== 'none' && attachWrapper && !attachWrapper.contains(e.target)) {
+      window.closeChatAttachMenu();
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') window.closeChatAttachMenu();
+  });
 
   if (searchInput) {
     let debounceTimer = null;
@@ -364,7 +440,10 @@
         formData.append('recipient', activeRecipient);
         formData.append('senderAccount', senderAccount);
         if (content) formData.append('message', content);
-        if (selectedFile) formData.append('file', selectedFile);
+        if (selectedFile) {
+          formData.append('file', selectedFile);
+          if (selectedMessageType) formData.append('messageType', selectedMessageType);
+        }
 
         const res = await fetch('/api/messages/send', {
           method: 'POST',

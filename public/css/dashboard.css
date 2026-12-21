@@ -1932,3 +1932,122 @@ textarea.form-control.chat-message-input {
     transform: scale(0.7);
   }
 }
+
+/* ==========================================================================
+   Chat Attachment Menu (Image / Video / Audio / Document)
+   ========================================================================== */
+.chat-attach-wrapper {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.chat-attach-menu {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 0;
+  width: 220px;
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 0.45rem;
+  box-shadow: 0 18px 40px -10px rgba(15, 23, 42, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  z-index: 60;
+  animation: modalScaleUp 0.16s ease;
+}
+
+.chat-attach-option {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s ease;
+}
+
+.chat-attach-option:hover {
+  background: var(--bg-hover, rgba(148, 163, 184, 0.12));
+}
+
+.chat-attach-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.chat-attach-icon.icon-image {
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+}
+
+.chat-attach-icon.icon-video {
+  background: rgba(99, 102, 241, 0.14);
+  color: #4f46e5;
+}
+
+.chat-attach-icon.icon-audio {
+  background: rgba(245, 158, 11, 0.16);
+  color: #d97706;
+}
+
+.chat-attach-icon.icon-document {
+  background: rgba(14, 165, 233, 0.14);
+  color: #0284c7;
+}
+
+.chat-attach-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.chat-attach-text strong {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.chat-attach-text small {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.chat-attach-type-badge {
+  font-size: 0.67rem;
+  font-weight: 700;
+  padding: 0.18rem 0.5rem;
+  border-radius: 6px;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.chat-attach-type-badge.badge-image {
+  background: rgba(16, 185, 129, 0.15);
+  color: #059669;
+}
+
+.chat-attach-type-badge.badge-video {
+  background: rgba(99, 102, 241, 0.15);
+  color: #4f46e5;
+}
+
+.chat-attach-type-badge.badge-audio {
+  background: rgba(245, 158, 11, 0.16);
+  color: #d97706;
+}
+
+.chat-attach-type-badge.badge-document {
+  background: rgba(14, 165, 233, 0.15);
+  color: #0284c7;
+}

@@ -105,6 +105,34 @@ exports.sendMessageApi = async (req, res) => {
       });
     }
 
+    // Strict type validation for image, video, and audio (document accepts any file format)
+    if (file && ['image', 'video', 'audio'].includes(messageType)) {
+      const mime = (file.mimetype || '').toLowerCase();
+      const ext = path.extname(file.originalname || '').toLowerCase();
+      const isImage = mime.startsWith('image/') || ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp', '.svg'].includes(ext);
+      const isVideo = mime.startsWith('video/') || ['.mp4', '.3gp', '.mov', '.mkv', '.avi', '.webm'].includes(ext);
+      const isAudio = mime.startsWith('audio/') || ['.mp3', '.wav', '.ogg', '.m4a', '.aac', '.opus', '.flac'].includes(ext);
+
+      if (messageType === 'image' && !isImage) {
+        return res.status(400).json({
+          success: false,
+          error: 'Only image files are allowed when sending as Image. To send other files, choose Document.'
+        });
+      }
+      if (messageType === 'video' && !isVideo) {
+        return res.status(400).json({
+          success: false,
+          error: 'Only video files are allowed when sending as Video. To send other files, choose Document.'
+        });
+      }
+      if (messageType === 'audio' && !isAudio) {
+        return res.status(400).json({
+          success: false,
+          error: 'Only audio files are allowed when sending as Audio. To send other files, choose Document.'
+        });
+      }
+    }
+
     const result = await messageService.sendMessage({
       senderAccount: senderAccount || null,
       recipient,
