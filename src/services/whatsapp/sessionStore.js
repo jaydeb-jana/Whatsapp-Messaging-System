@@ -18,15 +18,20 @@ function hasExistingSession(sessionId = 'default') {
   return fs.existsSync(credsFile);
 }
 
-function clearSession(sessionId = 'default') {
+function clearSession(sessionId = 'default', removeDir = false) {
   try {
     const sessionDir = path.join(baseSessionDir, sessionId);
     if (fs.existsSync(sessionDir)) {
-      const files = fs.readdirSync(sessionDir);
-      for (const file of files) {
-        fs.rmSync(path.join(sessionDir, file), { recursive: true, force: true });
+      if (removeDir) {
+        fs.rmSync(sessionDir, { recursive: true, force: true });
+        logger.info(`Session directory permanently removed for [${sessionId}]`);
+      } else {
+        const files = fs.readdirSync(sessionDir);
+        for (const file of files) {
+          fs.rmSync(path.join(sessionDir, file), { recursive: true, force: true });
+        }
+        logger.info(`Session files cleared for [${sessionId}]`);
       }
-      logger.info(`Session files cleared for [${sessionId}]`);
       return true;
     }
   } catch (err) {

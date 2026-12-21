@@ -696,32 +696,81 @@ class MultiAccountBaileysService {
   async removeAccountSlot(sessionId) {
     const id = this.normalizeSessionId(sessionId);
     const session = this.accounts.get(id);
-    if (!session) {
-      return { success: false, error: 'Account not found' };
+
+    // 1. Stop any pending reconnect timers & log out socket cleanly
+    if (session) {
+      session.isExplicitDisconnect = true;
+      if (session.reconnectTimeout) {
+        clearTimeout(session.reconnectTimeout);
+        session.reconnectTimeout = null;
+      }
+      try {
+        await session.disconnect(true);
+      } catch (err) {
+        logger.warn(`[${id}] Disconnect warning during permanent removal:`, err.message);
+      }
     }
 
-    await session.disconnect(true);
-    clearSession(id);
-    session.isAdded = false;
-    session.status = 'disconnected';
-    session.accountInfo = null;
-    session.qrCode = null;
-    session.qrDataUrl = null;
+    // 2. Permanently purge all auth keys from MongoDB and remove disk folder
+    const authCleanup = await clearMongoSession(id, true);
+    let removedAuthKeys = authCleanup?.deletedCount || 0;
 
+    // Prevent legacy 'default' folder from resurrecting account_1 on restart
+    if (id === 'account_1') {
+      const legacyCleanup = await clearMongoSession('default', true);
+      removedAuthKeys += legacyCleanup?.deletedCount || 0;
+    }
+
+    // 3. Permanently delete session metadata records from MongoDB
+    let removedSessions = 0;
     try {
       if (mongoose.connection.readyState === 1) {
-        await WhatsAppSession.deleteOne({ sessionId: id });
+        const res = await WhatsAppSession.deleteMany({ sessionId: id });
+        removedSessions = res?.deletedCount || 0;
+        if (id === 'account_1') {
+          const legacyRes = await WhatsAppSession.deleteMany({ sessionId: 'default' });
+          removedSessions += legacyRes?.deletedCount || 0;
+        }
       }
     } catch (dbErr) {
       logger.warn(`Failed to delete session record for [${id}]:`, dbErr.message);
     }
 
-    logger.info(`Removed WhatsApp account slot: ${session.label} (${id})`);
-    this.broadcast('whatsapp:account_removed', { sessionId: id, slot: session.slot });
-    this.broadcast('whatsapp:account_update', session.getStatus());
+    // 4. Reset in-memory slot state completely
+    if (session) {
+      session.isAdded = false;
+      session.isPendingPairing = false;
+      session.status = 'disconnected';
+      session.accountInfo = null;
+      session.qrCode = null;
+      session.qrDataUrl = null;
+      session.pairingCode = null;
+      session.pairingPhoneNumber = null;
+      session.reconnectAttempts = 0;
+      session.isReconnecting = false;
+
+      logger.info(
+        `Permanently removed WhatsApp account: ${session.label} (${id}) [authKeys deleted: ${removedAuthKeys}, sessions deleted: ${removedSessions}]`
+      );
+      this.broadcast('whatsapp:account_removed', { sessionId: id, slot: session.slot });
+      this.broadcast('whatsapp:account_update', session.getStatus());
+      return {
+        success: true,
+        message: `${session.label} permanently removed from website and database.`,
+        removedAuthKeys,
+        removedSessions
+      };
+    }
+
+    logger.info(
+      `Permanently purged orphan WhatsApp session [${id}] [authKeys deleted: ${removedAuthKeys}, sessions deleted: ${removedSessions}]`
+    );
+    this.broadcast('whatsapp:account_removed', { sessionId: id });
     return {
       success: true,
-      message: `${session.label} removed successfully.`
+      message: `Account [${id}] permanently removed from database.`,
+      removedAuthKeys,
+      removedSessions
     };
   }
 

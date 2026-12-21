@@ -155,16 +155,19 @@ async function hasSavedMongoSession(sessionId) {
 /**
  * Completely remove an account's auth session from both MongoDB and disk storage
  */
-async function clearMongoSession(sessionId) {
+async function clearMongoSession(sessionId, removeDir = false) {
+  let deletedCount = 0;
   try {
     if (mongoose.connection.readyState === 1) {
-      await WhatsAppAuthState.deleteMany({ sessionId });
-      logger.info(`[${sessionId}] Cleared WhatsApp auth credentials from MongoDB.`);
+      const result = await WhatsAppAuthState.deleteMany({ sessionId });
+      deletedCount = result?.deletedCount || 0;
+      logger.info(`[${sessionId}] Cleared ${deletedCount} WhatsApp auth records from MongoDB.`);
     }
   } catch (err) {
     logger.error(`[${sessionId}] Failed to clear session from MongoDB:`, err.message);
   }
-  clearSession(sessionId);
+  clearSession(sessionId, removeDir);
+  return { deletedCount };
 }
 
 /**
