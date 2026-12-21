@@ -830,7 +830,22 @@ document.addEventListener('DOMContentLoaded', () => {
       refreshAccountsSummary();
     });
 
-    window.appSocket.on('whatsapp:account_removed', () => {
+    window.appSocket.on('whatsapp:account_removed', (data) => {
+      if (data && data.sessionId) {
+        const card = document.getElementById(`card-${data.sessionId}`);
+        if (card) card.remove();
+
+        if (data.reason === 'remote_logout') {
+          if (window.showToast) {
+            window.showToast(`[${data.label || 'Account'}] Logged out from mobile device and removed.`, 'warn');
+          }
+          // Reload briefly so active slot view and empty state stay perfectly in sync
+          setTimeout(() => {
+            window.location.href = '/whatsapp/connect';
+          }, 900);
+          return;
+        }
+      }
       refreshAccountsSummary();
     });
   }

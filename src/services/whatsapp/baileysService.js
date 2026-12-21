@@ -268,7 +268,8 @@ class SingleAccountSession {
 
         if (connection === 'close') {
           const statusCode = lastDisconnect?.error?.output?.statusCode;
-          const shouldReconnect = statusCode !== DisconnectReason.loggedOut && !this.isExplicitDisconnect;
+          const isRemoteLogout = statusCode === DisconnectReason.loggedOut || statusCode === 401;
+          const shouldReconnect = !isRemoteLogout && !this.isExplicitDisconnect;
 
           logger.warn(`[${this.label}] Connection closed. StatusCode: ${statusCode}`);
 
@@ -285,23 +286,53 @@ class SingleAccountSession {
             });
           }
 
-          if (statusCode === DisconnectReason.loggedOut || this.isExplicitDisconnect) {
+          if (isRemoteLogout) {
+            // Logged out from mobile phone: permanently remove account from website, MongoDB, and disk
+            if (this.reconnectTimeout) {
+              clearTimeout(this.reconnectTimeout);
+              this.reconnectTimeout = null;
+            }
+            if (this.socket) {
+              try {
+                this.socket.ev.removeAllListeners();
+                if (this.socket.ws) this.socket.ws.close();
+              } catch (closeErr) {
+                // ignore
+              }
+              this.socket = null;
+            }
+
             this.status = 'disconnected';
+            this.isAdded = false;
+            this.isPendingPairing = false;
             this.accountInfo = null;
             this.qrCode = null;
             this.qrDataUrl = null;
+            this.pairingCode = null;
+            this.pairingPhoneNumber = null;
             this.reconnectAttempts = 0;
             this.isReconnecting = false;
 
-            if (statusCode === DisconnectReason.loggedOut) {
-              await clearMongoSession(this.sessionId);
-              logger.info(`[${this.label}] Account was logged out. Session files and Database records purged.`);
+            await clearMongoSession(this.sessionId, true);
+            if (this.sessionId === 'account_1') {
+              await clearMongoSession('default', true);
+            }
+            try {
+              if (mongoose.connection.readyState === 1) {
+                await WhatsAppSession.deleteMany({ sessionId: this.sessionId });
+                if (this.sessionId === 'account_1') {
+                  await WhatsAppSession.deleteMany({ sessionId: 'default' });
+                }
+              }
+            } catch (dbErr) {
+              logger.warn(`[${this.label}] Failed to delete WhatsAppSession on remote logout:`, dbErr.message);
             }
 
-            await this.updateDatabase('disconnected', { disconnectedAt: new Date() });
+            logger.info(`[${this.label}] Logged out from mobile device. Permanently removed from website, MongoDB, and disk.`);
+
             await this.logActivity(
-              'Disconnected',
-              this.isExplicitDisconnect ? 'Disconnected by user' : 'Logged out from device',
+              'Logged Out from Phone',
+              'Account was logged out from mobile device and permanently removed from database',
               'warn'
             );
 
@@ -310,7 +341,36 @@ class SingleAccountSession {
               sessionId: this.sessionId,
               label: this.label,
               status: 'disconnected',
-              reason: this.isExplicitDisconnect ? 'User disconnected' : 'Logged out'
+              reason: 'Logged out from mobile device'
+            });
+            this.broadcast('whatsapp:account_removed', {
+              slot: this.slot,
+              sessionId: this.sessionId,
+              label: this.label,
+              reason: 'remote_logout'
+            });
+            this.broadcast('whatsapp:account_update', this.getStatus());
+          } else if (this.isExplicitDisconnect) {
+            this.status = 'disconnected';
+            this.accountInfo = null;
+            this.qrCode = null;
+            this.qrDataUrl = null;
+            this.reconnectAttempts = 0;
+            this.isReconnecting = false;
+
+            await this.updateDatabase('disconnected', { disconnectedAt: new Date() });
+            await this.logActivity(
+              'Disconnected',
+              'Disconnected by user',
+              'warn'
+            );
+
+            this.broadcast('whatsapp:disconnected', {
+              slot: this.slot,
+              sessionId: this.sessionId,
+              label: this.label,
+              status: 'disconnected',
+              reason: 'User disconnected'
             });
             this.broadcast('whatsapp:account_update', this.getStatus());
           } else if (shouldReconnect) {
