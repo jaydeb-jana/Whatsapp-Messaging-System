@@ -171,7 +171,20 @@ class SingleAccountSession {
       this.socket.ev.on('creds.update', saveCreds);
 
       this.socket.ev.on('connection.update', async (update) => {
-        const { connection, lastDisconnect, qr } = update;
+        const { connection, lastDisconnect, qr, isNewLogin } = update;
+
+        if (isNewLogin) {
+          this.qrCode = null;
+          this.qrDataUrl = null;
+          this.pairingCode = null;
+          logger.info(`[${this.label}] Device verified on phone (isNewLogin=true). Logging in...`);
+          this.broadcast('whatsapp:authenticating', {
+            slot: this.slot,
+            sessionId: this.sessionId,
+            label: this.label,
+            stage: 'verified'
+          });
+        }
 
         if (qr) {
           this.qrCode = qr;
@@ -260,7 +273,16 @@ class SingleAccountSession {
           logger.warn(`[${this.label}] Connection closed. StatusCode: ${statusCode}`);
 
           if (statusCode === 515) {
+            this.qrCode = null;
+            this.qrDataUrl = null;
+            this.pairingCode = null;
             logger.info(`[${this.label}] Connection restart requested by WhatsApp (StatusCode 515). Finalizing authentication handshake...`);
+            this.broadcast('whatsapp:authenticating', {
+              slot: this.slot,
+              sessionId: this.sessionId,
+              label: this.label,
+              stage: 'finalizing'
+            });
           }
 
           if (statusCode === DisconnectReason.loggedOut || this.isExplicitDisconnect) {

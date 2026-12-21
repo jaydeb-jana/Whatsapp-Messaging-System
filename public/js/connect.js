@@ -10,7 +10,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalSubtitle = document.getElementById('modal-subtitle');
   const modalSlotNum = document.getElementById('modal-slot-num');
   const modalQrView = document.getElementById('modal-qr-view');
+  const modalPhoneView = document.getElementById('modal-phone-view');
+  const modalAuthenticatingView = document.getElementById('modal-authenticating-view');
   const modalSuccessView = document.getElementById('modal-success-view');
+  const modalMethodTabs = document.getElementById('pairing-method-tabs');
+  const modalFooter = document.getElementById('qr-modal-footer');
+  const authStatusTitle = document.getElementById('auth-status-title');
+  const authStatusSubtitle = document.getElementById('auth-status-subtitle');
+  const authStep2 = document.getElementById('auth-step-2');
+  const authStep3 = document.getElementById('auth-step-3');
   const modalSuccessPhone = document.getElementById('modal-success-phone');
   const modalQrImg = document.getElementById('modal-qr-img');
   const modalQrPlaceholder = document.getElementById('modal-qr-placeholder');
@@ -41,8 +49,67 @@ document.addEventListener('DOMContentLoaded', () => {
   let pendingPairingSlot = null;
   let isReconnectMode = false;
   let pairingCompleted = false;
+  let isAuthenticating = false;
   let modalCountdownInterval = null;
   let remainingSeconds = 45;
+
+  function showModalAuthenticatingState(stage = 'verified') {
+    isAuthenticating = true;
+    if (modalCountdownInterval) clearInterval(modalCountdownInterval);
+    if (pairingCountdownInterval) clearInterval(pairingCountdownInterval);
+
+    if (modalMethodTabs) modalMethodTabs.style.display = 'none';
+    if (modalQrView) modalQrView.style.display = 'none';
+    if (modalPhoneView) modalPhoneView.style.display = 'none';
+    if (modalSuccessView) modalSuccessView.style.display = 'none';
+    if (modalFooter) modalFooter.style.display = 'none';
+    if (modalAuthenticatingView) modalAuthenticatingView.style.display = 'block';
+
+    if (modalTitle) modalTitle.textContent = 'Logging in...';
+    if (modalSubtitle) modalSubtitle.textContent = 'Finalizing your secure WhatsApp session';
+
+    if (stage === 'finalizing') {
+      if (authStatusTitle) authStatusTitle.textContent = 'Completing login...';
+      if (authStatusSubtitle) {
+        authStatusSubtitle.textContent = 'Establishing your encrypted connection with WhatsApp servers. Almost ready...';
+      }
+      if (authStep2) {
+        authStep2.classList.remove('active');
+        authStep2.classList.add('done');
+        const dot2 = authStep2.querySelector('.auth-step-dot');
+        if (dot2) dot2.textContent = '✓';
+      }
+      if (authStep3) authStep3.classList.add('active');
+    } else {
+      if (authStatusTitle) authStatusTitle.textContent = 'Logging in...';
+      if (authStatusSubtitle) {
+        authStatusSubtitle.textContent = 'Your device has been verified. Securing your session and syncing with WhatsApp — please wait a moment.';
+      }
+      if (authStep2) {
+        authStep2.classList.remove('done');
+        authStep2.classList.add('active');
+        const dot2 = authStep2.querySelector('.auth-step-dot');
+        if (dot2) dot2.textContent = '';
+      }
+      if (authStep3) {
+        authStep3.classList.remove('active', 'done');
+      }
+    }
+  }
+
+  function resetModalAuthState() {
+    isAuthenticating = false;
+    if (modalAuthenticatingView) modalAuthenticatingView.style.display = 'none';
+    if (modalMethodTabs) modalMethodTabs.style.display = 'flex';
+    if (modalFooter) modalFooter.style.display = 'flex';
+    if (authStep2) {
+      authStep2.classList.remove('done');
+      authStep2.classList.add('active');
+      const dot2 = authStep2.querySelector('.auth-step-dot');
+      if (dot2) dot2.textContent = '';
+    }
+    if (authStep3) authStep3.classList.remove('active', 'done');
+  }
 
   function startModalCountdown(seconds = 45) {
     if (modalCountdownInterval) clearInterval(modalCountdownInterval);
@@ -93,6 +160,7 @@ document.addEventListener('DOMContentLoaded', () => {
       pendingPairingSlot = data.slot;
       isReconnectMode = false;
       pairingCompleted = false;
+      resetModalAuthState();
 
       // Reset Modal Views
       if (modalTitle) modalTitle.textContent = 'Link New WhatsApp Account';
@@ -133,6 +201,7 @@ document.addEventListener('DOMContentLoaded', () => {
       pendingPairingSlot = slot;
       isReconnectMode = true;
       pairingCompleted = false;
+      resetModalAuthState();
 
       if (modalTitle) modalTitle.textContent = `Reconnect Account #${slot}`;
       if (modalSubtitle) modalSubtitle.textContent = `Scan QR code or use Phone Number to restore this session`;
@@ -195,6 +264,7 @@ document.addEventListener('DOMContentLoaded', () => {
     pendingPairingSlot = null;
     isReconnectMode = false;
     pairingCompleted = false;
+    resetModalAuthState();
   };
 
   // Refresh QR inside Modal
@@ -218,6 +288,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Switch between QR code and Phone Number methods
   window.switchPairingMethod = (method) => {
+    if (isAuthenticating) return;
     const tabQr = document.getElementById('btn-tab-qr');
     const tabPhone = document.getElementById('btn-tab-phone');
     const viewQr = document.getElementById('modal-qr-view');
@@ -673,6 +744,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Live QR reception
     window.appSocket.on('whatsapp:qr', (data) => {
       if (data.sessionId === pendingPairingSessionId) {
+        if (isAuthenticating) return;
         displayModalQR(data.qrDataUrl, data.qrExpirySeconds || 45);
       }
       updateSlotCardInGrid(data);
@@ -680,6 +752,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Live Pairing Code reception
     window.appSocket.on('whatsapp:pairing_code', (data) => {
+      if (isAuthenticating && data.sessionId === pendingPairingSessionId) return;
       if (data.sessionId === pendingPairingSessionId || data.sessionId === window.activeSessionId) {
         const codeDisplay = document.getElementById('pairing-code-display');
         const codeResult = document.getElementById('pairing-code-result');
@@ -688,17 +761,36 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
+    // Immediately hide QR / Phone Code and show "Logging in..." once verified on phone
+    window.appSocket.on('whatsapp:authenticating', (data) => {
+      if (data.sessionId === pendingPairingSessionId && modalOverlay && modalOverlay.style.display !== 'none') {
+        showModalAuthenticatingState(data.stage || 'verified');
+      }
+    });
+
+    // Also switch to authenticating view when Baileys restarts after pairing (status 515)
+    window.appSocket.on('whatsapp:reconnecting', (data) => {
+      if (data.sessionId === pendingPairingSessionId && modalOverlay && modalOverlay.style.display !== 'none') {
+        showModalAuthenticatingState('finalizing');
+      }
+    });
+
     // Connection Successful Event
     window.appSocket.on('whatsapp:connected', (data) => {
       // If modal was open for this session, celebrate and refresh!
       if (data.sessionId === pendingPairingSessionId) {
         pairingCompleted = true;
+        isAuthenticating = false;
         if (modalCountdownInterval) clearInterval(modalCountdownInterval);
         if (pairingCountdownInterval) clearInterval(pairingCountdownInterval);
 
+        if (modalMethodTabs) modalMethodTabs.style.display = 'none';
+        if (modalAuthenticatingView) modalAuthenticatingView.style.display = 'none';
+        if (modalFooter) modalFooter.style.display = 'none';
         if (modalQrView) modalQrView.style.display = 'none';
-        const viewPhone = document.getElementById('modal-phone-view');
-        if (viewPhone) viewPhone.style.display = 'none';
+        if (modalPhoneView) modalPhoneView.style.display = 'none';
+        if (modalTitle) modalTitle.textContent = 'Account Linked!';
+        if (modalSubtitle) modalSubtitle.textContent = 'Your WhatsApp session is now active and secured';
         if (modalSuccessPhone) modalSuccessPhone.textContent = data.accountInfo ? (data.accountInfo.formattedPhone || data.accountInfo.name) : 'WhatsApp Linked';
         if (modalSuccessView) modalSuccessView.style.display = 'block';
 
