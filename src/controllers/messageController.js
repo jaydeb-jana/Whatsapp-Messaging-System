@@ -4,25 +4,6 @@ const baileysService = require('../services/whatsapp/baileysService');
 const Message = require('../models/Message');
 const logger = require('../utils/logger');
 
-exports.renderSend = async (req, res, next) => {
-  try {
-    const statusInfo = baileysService.getStatus();
-    const accounts = baileysService.getAddedAccounts();
-    const connectedAccounts = baileysService.getConnectedAccounts();
-
-    res.render('messages/send', {
-      title: 'Send WhatsApp Message',
-      page: 'send',
-      statusInfo,
-      accounts,
-      connectedAccounts
-    });
-  } catch (err) {
-    logger.error('Error rendering send message page:', err);
-    next(err);
-  }
-};
-
 exports.renderHistory = async (req, res, next) => {
   try {
     const { page = 1, status = '', type = '', search = '' } = req.query;
