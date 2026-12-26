@@ -3,6 +3,7 @@ const path = require('path');
 const { v4: uuidv4 } = require('uuid');
 const mimeTypes = require('mime-types');
 const baileysService = require('./baileysService');
+const { getRandomSendEnabled } = require('../settingsService');
 const { validatePhoneNumber } = require('../../utils/phoneValidator');
 const Message = require('../../models/Message');
 const ActivityLog = require('../../models/ActivityLog');
@@ -33,13 +34,16 @@ class MessageService {
       }
     }
 
-    // 2. Select sender account (supports explicit slot/code OR random connected account rotation)
+    // 2. Select sender account (supports explicit slot/code, random flag, or persistent Random Send toggle)
     const connectedAccounts = baileysService.getConnectedAccounts();
     const normalizedSender = senderAccount ? String(senderAccount).trim().toLowerCase() : '';
-    const useRandomSender = randomSender === true ||
-      normalizedSender === 'random' ||
-      normalizedSender === 'auto' ||
-      !normalizedSender;
+    const isExplicitRandom = randomSender === true || normalizedSender === 'random' || normalizedSender === 'auto';
+    const isOmitted = !normalizedSender;
+
+    let useRandomSender = isExplicitRandom;
+    if (!isExplicitRandom && isOmitted) {
+      useRandomSender = await getRandomSendEnabled();
+    }
 
     let senderSession = null;
     let selectionMode = 'specific';
@@ -52,6 +56,13 @@ class MessageService {
       senderSession = baileysService.accounts.get(picked.sessionId);
       selectionMode = 'random';
       logger.info(`[Random Sender] Selected ${senderSession?.label || picked.sessionId} (${picked.accountInfo?.formattedPhone || picked.sessionId}) out of ${connectedAccounts.length} connected accounts.`);
+    } else if (isOmitted) {
+      if (connectedAccounts.length === 0) {
+        throw new Error('No connected WhatsApp accounts available. Please link at least one account first.');
+      }
+      const first = connectedAccounts[0];
+      senderSession = baileysService.accounts.get(first.sessionId);
+      selectionMode = 'default';
     } else {
       const targetAccount = baileysService.getAccount(senderAccount);
       if (targetAccount && targetAccount.isConnected()) {

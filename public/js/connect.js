@@ -838,7 +838,58 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       refreshAccountsSummary();
     });
+
+    window.appSocket.on('whatsapp:settings_update', (data) => {
+      if (data && typeof data.randomSendEnabled === 'boolean') {
+        applyRandomSendToggleUI(data.randomSendEnabled);
+      }
+    });
   }
+
+  function applyRandomSendToggleUI(enabled) {
+    const btn = document.getElementById('btn-random-send-toggle');
+    const stateEl = document.getElementById('random-send-state');
+    if (btn) {
+      btn.setAttribute('data-enabled', enabled ? 'true' : 'false');
+      btn.classList.toggle('active', enabled);
+    }
+    if (stateEl) {
+      stateEl.textContent = enabled ? 'ON' : 'OFF';
+    }
+  }
+
+  window.toggleRandomSend = async () => {
+    const btn = document.getElementById('btn-random-send-toggle');
+    const current = btn && btn.getAttribute('data-enabled') === 'true';
+    const nextState = !current;
+    if (btn) btn.disabled = true;
+
+    try {
+      const res = await fetch('/api/whatsapp/random-send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled: nextState })
+      });
+      const data = await res.json();
+      if (!data.success) {
+        if (window.showToast) window.showToast(data.error || 'Failed to update Random Send', 'error');
+        return;
+      }
+      applyRandomSendToggleUI(Boolean(data.randomSendEnabled));
+      if (window.showToast) {
+        window.showToast(
+          data.randomSendEnabled
+            ? 'Random Send ON: API calls without sender code will pick a random connected number.'
+            : 'Random Send OFF: API calls without sender code will use the default connected number.',
+          'success'
+        );
+      }
+    } catch (err) {
+      if (window.showToast) window.showToast(`Error: ${err.message}`, 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
 
   // Disconnect button from workspace view
   if (btnDisconnect) {

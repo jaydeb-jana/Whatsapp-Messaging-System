@@ -19,12 +19,23 @@
           <%= accounts.filter(a => a.connected).length %> / <%= maxAccounts %> Safe
         </strong>
       </div>
-      <a href="/messages/send?sender=random" class="btn btn-secondary btn-sm" title="Send a message from a random connected WhatsApp account">
+      <button
+        type="button"
+        id="btn-random-send-toggle"
+        class="random-toggle-btn <%= (typeof randomSendEnabled !== 'undefined' && randomSendEnabled) ? 'active' : '' %>"
+        data-enabled="<%= (typeof randomSendEnabled !== 'undefined' && randomSendEnabled) ? 'true' : 'false' %>"
+        onclick="toggleRandomSend()"
+        title="When ON, API calls without senderAccount automatically pick a random connected number."
+      >
         <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>
         </svg>
         <span>Random Send</span>
-      </a>
+        <span class="random-toggle-switch" aria-hidden="true">
+          <span class="random-toggle-knob"></span>
+        </span>
+        <strong id="random-send-state" class="random-toggle-label"><%= (typeof randomSendEnabled !== 'undefined' && randomSendEnabled) ? 'ON' : 'OFF' %></strong>
+      </button>
       <button class="btn btn-primary btn-sm" id="btn-quick-add" onclick="openPairingModal()">
         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>

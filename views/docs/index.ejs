@@ -509,6 +509,16 @@ fetch('http://localhost:4000/api/messages/send', {
           </tr>
           <tr style="border-bottom: 1px solid var(--border-color);">
             <td style="padding: 0.65rem 0.75rem;"><span class="badge badge-info">GET</span></td>
+            <td style="padding: 0.65rem 0.75rem;"><code>/api/whatsapp/random-send</code></td>
+            <td style="padding: 0.65rem 0.75rem;">Check whether global Random Send mode is currently <code>ON</code> or <code>OFF</code>.</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--border-color);">
+            <td style="padding: 0.65rem 0.75rem;"><span class="badge badge-success">POST</span></td>
+            <td style="padding: 0.65rem 0.75rem;"><code>/api/whatsapp/random-send</code></td>
+            <td style="padding: 0.65rem 0.75rem;">Turn Random Send mode ON/OFF (<code>{ "enabled": true | false }</code>). Stored in MongoDB; when ON, <code>/api/messages/send</code> without <code>senderAccount</code> auto-picks a random connected number.</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--border-color);">
+            <td style="padding: 0.65rem 0.75rem;"><span class="badge badge-info">GET</span></td>
             <td style="padding: 0.65rem 0.75rem;"><code>/api/whatsapp/accounts</code></td>
             <td style="padding: 0.65rem 0.75rem;">List all account slots, live connection statuses, and server safe capacity.</td>
           </tr>

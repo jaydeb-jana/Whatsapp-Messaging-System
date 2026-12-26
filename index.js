@@ -488,6 +488,7 @@ const HTML = /* html */ `<!DOCTYPE html>
             <p class="card-sub">Link via QR Code or 8-digit Phone Number, reconnect, disconnect, or delete permanently.</p>
           </div>
           <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="client-random-toggle" onclick="toggleRandomSendApi()">Random Send: OFF</button>
             <button type="button" class="btn btn-sm" onclick="fetchLinkedCodes()">Get Linked Codes</button>
             <button type="button" class="btn btn-primary btn-sm" onclick="openLinkModal('qr')">+ Link via QR</button>
             <button type="button" class="btn btn-info btn-sm" onclick="openLinkModal('phone')">+ Link via Phone</button>
@@ -1041,6 +1042,32 @@ const HTML = /* html */ `<!DOCTYPE html>
       }
     }
 
+    async function loadRandomSendState() {
+      const { ok, data } = await apiFetch('GET', '/api/whatsapp/random-send');
+      if (ok && data.success) {
+        const btn = document.getElementById('client-random-toggle');
+        const enabled = Boolean(data.randomSendEnabled);
+        btn.textContent = 'Random Send: ' + (enabled ? 'ON' : 'OFF');
+        btn.className = enabled ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+        btn.dataset.enabled = enabled ? 'true' : 'false';
+      }
+    }
+
+    async function toggleRandomSendApi() {
+      const btn = document.getElementById('client-random-toggle');
+      const next = btn.dataset.enabled !== 'true';
+      const { ok, data } = await apiFetch('POST', '/api/whatsapp/random-send', { enabled: next });
+      if (ok && data.success) {
+        const enabled = Boolean(data.randomSendEnabled);
+        btn.textContent = 'Random Send: ' + (enabled ? 'ON' : 'OFF');
+        btn.className = enabled ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+        btn.dataset.enabled = enabled ? 'true' : 'false';
+        showToast('Random Send is now ' + (enabled ? 'ON' : 'OFF'), 'success');
+      } else {
+        showToast(data.error || 'Failed to toggle Random Send', 'error');
+      }
+    }
+
     async function fetchLinkedCodes() {
       const { ok, data } = await apiFetch('GET', '/api/whatsapp/linked');
       if (ok && data.success) {
@@ -1051,7 +1078,7 @@ const HTML = /* html */ `<!DOCTYPE html>
     }
 
     async function refreshAll() {
-      await Promise.all([loadAccounts(), loadStats(), loadConversations()]);
+      await Promise.all([loadAccounts(), loadStats(), loadConversations(), loadRandomSendState()]);
     }
 
     refreshAll();

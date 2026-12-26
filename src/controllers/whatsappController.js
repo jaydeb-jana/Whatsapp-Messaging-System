@@ -1,4 +1,5 @@
 const baileysService = require('../services/whatsapp/baileysService');
+const { getRandomSendEnabled, setRandomSendEnabled } = require('../services/settingsService');
 const logger = require('../utils/logger');
 
 exports.renderConnect = async (req, res, next) => {
@@ -9,6 +10,7 @@ exports.renderConnect = async (req, res, next) => {
     const statusInfo = currentAccount.getStatus();
 
     const serverCapacity = baileysService.getCapacityInfo();
+    const randomSendEnabled = await getRandomSendEnabled();
 
     res.render('whatsapp/connect', {
       title: 'WhatsApp Connection Management',
@@ -21,7 +23,8 @@ exports.renderConnect = async (req, res, next) => {
       selectedSessionId: currentAccount.sessionId,
       statusInfo,
       connectedCount: baileysService.getConnectedAccounts().length,
-      addedCount: addedAccounts.length
+      addedCount: addedAccounts.length,
+      randomSendEnabled
     });
   } catch (err) {
     logger.error('Error rendering WhatsApp connect page:', err);
@@ -68,10 +71,11 @@ exports.getAllAccountsApi = (req, res) => {
   }
 };
 
-exports.getLinkedAccountsApi = (req, res) => {
+exports.getLinkedAccountsApi = async (req, res) => {
   try {
     const connectedOnly = req.query.connectedOnly === '1' || req.query.connectedOnly === 'true';
     const source = connectedOnly ? baileysService.getConnectedAccounts() : baileysService.getAddedAccounts();
+    const randomSendEnabled = await getRandomSendEnabled();
     const accounts = source.map(acc => ({
       code: acc.sessionId,
       senderAccount: acc.sessionId,
@@ -86,15 +90,71 @@ exports.getLinkedAccountsApi = (req, res) => {
 
     return res.json({
       success: true,
+      randomSendEnabled,
       totalLinked: baileysService.getAddedAccounts().length,
       totalConnected: baileysService.getConnectedAccounts().length,
       accounts,
       usage: {
         specificSender: 'Pass senderAccount: "<code>" to POST /api/messages/send',
-        randomSender: 'Pass senderAccount: "random" (or set randomSender: true) to send from a random connected account'
+        randomSender: 'When randomSendEnabled is true (or senderAccount: "random"), messages auto-pick a random connected account',
+        toggleApi: 'POST /api/whatsapp/random-send with { "enabled": true | false }'
       }
     });
   } catch (err) {
+    return res.status(500).json({
+      success: false,
+      error: err.message
+    });
+  }
+};
+
+exports.getRandomSendApi = async (req, res) => {
+  try {
+    const randomSendEnabled = await getRandomSendEnabled();
+    return res.json({
+      success: true,
+      randomSendEnabled,
+      enabled: randomSendEnabled
+    });
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      error: err.message
+    });
+  }
+};
+
+exports.setRandomSendApi = async (req, res) => {
+  try {
+    const current = await getRandomSendEnabled();
+    let nextValue;
+
+    if (typeof req.body?.enabled === 'boolean') {
+      nextValue = req.body.enabled;
+    } else if (req.body?.enabled === 'true' || req.body?.enabled === '1' || req.body?.enabled === 1) {
+      nextValue = true;
+    } else if (req.body?.enabled === 'false' || req.body?.enabled === '0' || req.body?.enabled === 0) {
+      nextValue = false;
+    } else {
+      // If no explicit value passed, toggle current state
+      nextValue = !current;
+    }
+
+    const saved = await setRandomSendEnabled(nextValue);
+    logger.info(`Random Send mode ${saved ? 'ENABLED' : 'DISABLED'} (stored in MongoDB).`);
+
+    baileysService.broadcast('whatsapp:settings_update', { randomSendEnabled: saved });
+
+    return res.json({
+      success: true,
+      randomSendEnabled: saved,
+      enabled: saved,
+      message: saved
+        ? 'Random Send enabled. API calls without senderAccount will pick a random connected number.'
+        : 'Random Send disabled. API calls without senderAccount will use the first connected number.'
+    });
+  } catch (err) {
+    logger.error('Error updating Random Send setting:', err);
     return res.status(500).json({
       success: false,
       error: err.message
