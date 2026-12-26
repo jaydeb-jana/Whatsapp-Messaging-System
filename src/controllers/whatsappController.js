@@ -84,9 +84,257 @@ exports.startPairingApi = (req, res) => {
   }
 };
 
+function normalizePhoneInput(phoneNumber, countryCode) {
+  let cleanPhone = String(phoneNumber || '').replace(/\D/g, '');
+  const cleanCountry = countryCode ? String(countryCode).replace(/\D/g, '') : '';
+
+  if (cleanPhone.startsWith('00')) {
+    cleanPhone = cleanPhone.substring(2);
+  }
+
+  if (cleanCountry && cleanCountry !== 'custom') {
+    if (!cleanPhone.startsWith(cleanCountry)) {
+      if (cleanCountry === '880' && cleanPhone.startsWith('0')) {
+        cleanPhone = cleanPhone.substring(1);
+      }
+      cleanPhone = cleanCountry + cleanPhone;
+    }
+  } else {
+    if (cleanPhone.length === 10 && /^[6-9]/.test(cleanPhone)) {
+      cleanPhone = '91' + cleanPhone;
+      logger.info(`Auto-detected Indian mobile number: formatted to +${cleanPhone}`);
+    } else if (cleanPhone.length === 11 && cleanPhone.startsWith('01')) {
+      cleanPhone = '880' + cleanPhone.substring(1);
+      logger.info(`Auto-detected Bangladesh mobile number: formatted to +${cleanPhone}`);
+    }
+  }
+
+  return cleanPhone;
+}
+
+exports.getAccountByIdApi = (req, res) => {
+  try {
+    const sessionId = req.params.sessionId || req.query.sessionId || req.query.slot;
+    const statusInfo = baileysService.getStatus(sessionId);
+    return res.json({
+      success: true,
+      data: statusInfo
+    });
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      error: err.message
+    });
+  }
+};
+
+exports.getQrApi = (req, res) => {
+  try {
+    const sessionId = req.params.sessionId || req.query.sessionId || req.query.slot || 'account_1';
+    const format = String(req.query.format || 'json').toLowerCase();
+    const statusInfo = baileysService.getStatus(sessionId);
+
+    if (format === 'png' || format === 'image') {
+      if (!statusInfo.qrDataUrl) {
+        return res.status(404).json({
+          success: false,
+          connected: statusInfo.connected,
+          status: statusInfo.status,
+          error: statusInfo.connected
+            ? `${statusInfo.label} is already connected. No QR code needed.`
+            : `No active QR code for ${statusInfo.label}. Call POST /api/whatsapp/link/qr first.`
+        });
+      }
+      const base64 = statusInfo.qrDataUrl.replace(/^data:image\/png;base64,/, '');
+      const imgBuffer = Buffer.from(base64, 'base64');
+      res.setHeader('Content-Type', 'image/png');
+      res.setHeader('Cache-Control', 'no-store');
+      return res.send(imgBuffer);
+    }
+
+    return res.json({
+      success: true,
+      sessionId: statusInfo.sessionId,
+      slot: statusInfo.slot,
+      label: statusInfo.label,
+      status: statusInfo.status,
+      connected: statusInfo.connected,
+      qrReady: Boolean(statusInfo.qrDataUrl),
+      qrCode: statusInfo.qrCode || null,
+      qrDataUrl: statusInfo.qrDataUrl || null,
+      qrTimestamp: statusInfo.qrTimestamp || null,
+      qrExpirySeconds: statusInfo.qrExpirySeconds || 45,
+      accountInfo: statusInfo.accountInfo || null
+    });
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      error: err.message
+    });
+  }
+};
+
+exports.linkWithQrApi = async (req, res) => {
+  try {
+    const requestedSession = req.body?.sessionId || req.body?.slot || req.query?.sessionId;
+    const forceFresh = req.body?.forceFresh !== false;
+    const timeoutMs = Math.min(Math.max(parseInt(req.body?.timeoutMs, 10) || 15000, 3000), 30000);
+
+    let sessionId;
+    let slot;
+    let label;
+
+    if (requestedSession) {
+      const target = baileysService.getAccount(requestedSession);
+      sessionId = target.sessionId;
+      slot = target.slot;
+      label = target.label;
+
+      if (target.isConnected() && req.body?.forceFresh !== true) {
+        return res.json({
+          success: true,
+          connected: true,
+          sessionId,
+          slot,
+          label,
+          accountInfo: target.accountInfo,
+          message: `${label} is already connected.`
+        });
+      }
+
+      if (forceFresh) {
+        baileysService.reconnect(sessionId, true).catch(err => {
+          logger.warn(`Headless QR link init warning for ${label}:`, err.message);
+        });
+      } else if (!target.qrDataUrl) {
+        baileysService.initSocket(sessionId, false).catch(err => {
+          logger.warn(`Headless QR link socket warning for ${label}:`, err.message);
+        });
+      }
+    } else {
+      const started = baileysService.startNewAccountPairing();
+      if (!started.success) {
+        return res.status(400).json(started);
+      }
+      sessionId = started.sessionId;
+      slot = started.slot;
+      label = started.label;
+    }
+
+    const waitResult = await baileysService.waitForQr(sessionId, timeoutMs);
+    const info = waitResult.status;
+
+    if (waitResult.connected) {
+      return res.json({
+        success: true,
+        connected: true,
+        sessionId: info.sessionId,
+        slot: info.slot,
+        label: info.label,
+        accountInfo: info.accountInfo,
+        message: `${info.label} connected successfully.`
+      });
+    }
+
+    if (!waitResult.qrReady) {
+      return res.status(202).json({
+        success: true,
+        connected: false,
+        qrReady: false,
+        sessionId: info.sessionId,
+        slot: info.slot,
+        label: info.label,
+        status: info.status,
+        pollUrl: `/api/whatsapp/qr/${info.sessionId}`,
+        imageUrl: `/api/whatsapp/qr/${info.sessionId}?format=png`,
+        message: 'Pairing started. QR code is still generating — poll pollUrl shortly.'
+      });
+    }
+
+    return res.json({
+      success: true,
+      connected: false,
+      qrReady: true,
+      sessionId: info.sessionId,
+      slot: info.slot,
+      label: info.label,
+      status: info.status,
+      qrCode: info.qrCode,
+      qrDataUrl: info.qrDataUrl,
+      qrExpirySeconds: info.qrExpirySeconds || 45,
+      pollUrl: `/api/whatsapp/accounts/${info.sessionId}`,
+      imageUrl: `/api/whatsapp/qr/${info.sessionId}?format=png`,
+      message: 'Scan qrDataUrl in WhatsApp > Linked Devices > Link a Device.'
+    });
+  } catch (err) {
+    logger.error('Error in headless QR pairing API:', err);
+    return res.status(500).json({
+      success: false,
+      error: err.message || 'Failed to initiate QR pairing'
+    });
+  }
+};
+
+exports.linkWithPhoneApi = async (req, res) => {
+  try {
+    const { phoneNumber, countryCode } = req.body || {};
+    const requestedSession = req.body?.sessionId || req.body?.slot;
+
+    if (!phoneNumber) {
+      return res.status(400).json({
+        success: false,
+        error: 'phoneNumber is required (e.g. "+919876543210" or "8801712345678").'
+      });
+    }
+
+    const cleanPhone = normalizePhoneInput(phoneNumber, countryCode);
+    if (cleanPhone.length < 8 || cleanPhone.length > 15) {
+      return res.status(400).json({
+        success: false,
+        error: `Invalid phone number length (${cleanPhone.length} digits). Please enter a valid international mobile number.`
+      });
+    }
+
+    let sessionId;
+    let slot;
+    let label;
+
+    if (requestedSession) {
+      const target = baileysService.getAccount(requestedSession);
+      sessionId = target.sessionId;
+      slot = target.slot;
+      label = target.label;
+    } else {
+      const started = baileysService.startNewAccountPairing();
+      if (!started.success) {
+        return res.status(400).json(started);
+      }
+      sessionId = started.sessionId;
+      slot = started.slot;
+      label = started.label;
+    }
+
+    const result = await baileysService.requestPairingCode(sessionId, cleanPhone);
+    return res.json({
+      ...result,
+      sessionId,
+      slot,
+      label,
+      pollUrl: `/api/whatsapp/accounts/${sessionId}`,
+      expiresInSeconds: 120
+    });
+  } catch (err) {
+    logger.error('Error in headless phone pairing API:', err);
+    return res.status(500).json({
+      success: false,
+      error: err.message || 'Failed to generate pairing code from WhatsApp'
+    });
+  }
+};
+
 exports.requestPairingCodeApi = async (req, res) => {
   try {
-    let { sessionId, phoneNumber, countryCode } = req.body;
+    const { sessionId, phoneNumber, countryCode } = req.body;
     if (!phoneNumber) {
       return res.status(400).json({
         success: false,
@@ -94,31 +342,7 @@ exports.requestPairingCodeApi = async (req, res) => {
       });
     }
 
-    let cleanPhone = String(phoneNumber).replace(/\D/g, '');
-    let cleanCountry = countryCode ? String(countryCode).replace(/\D/g, '') : '';
-
-    if (cleanPhone.startsWith('00')) {
-      cleanPhone = cleanPhone.substring(2);
-    }
-
-    // Smart country code resolution
-    if (cleanCountry && cleanCountry !== 'custom') {
-      if (!cleanPhone.startsWith(cleanCountry)) {
-        if (cleanCountry === '880' && cleanPhone.startsWith('0')) {
-          cleanPhone = cleanPhone.substring(1);
-        }
-        cleanPhone = cleanCountry + cleanPhone;
-      }
-    } else {
-      // Auto-detect common South Asian numbers missing country prefix
-      if (cleanPhone.length === 10 && /^[6-9]/.test(cleanPhone)) {
-        cleanPhone = '91' + cleanPhone;
-        logger.info(`Auto-detected Indian mobile number: formatted to +${cleanPhone}`);
-      } else if (cleanPhone.length === 11 && cleanPhone.startsWith('01')) {
-        cleanPhone = '880' + cleanPhone.substring(1);
-        logger.info(`Auto-detected Bangladesh mobile number: formatted to +${cleanPhone}`);
-      }
-    }
+    const cleanPhone = normalizePhoneInput(phoneNumber, countryCode);
 
     if (cleanPhone.length < 8 || cleanPhone.length > 15) {
       return res.status(400).json({
@@ -141,7 +365,7 @@ exports.requestPairingCodeApi = async (req, res) => {
 
 exports.cancelPairingApi = async (req, res) => {
   try {
-    const sessionId = req.body.sessionId || req.body.slot;
+    const sessionId = req.params?.sessionId || req.body?.sessionId || req.body?.slot;
     if (sessionId) {
       await baileysService.cancelPairing(sessionId);
     }
@@ -173,7 +397,7 @@ exports.addAccountApi = (req, res) => {
 
 exports.removeAccountApi = async (req, res) => {
   try {
-    const sessionId = req.body.sessionId || req.body.slot;
+    const sessionId = req.params?.sessionId || req.body?.sessionId || req.body?.slot;
     if (!sessionId) {
       return res.status(400).json({ success: false, error: 'sessionId is required' });
     }

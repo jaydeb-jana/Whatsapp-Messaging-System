@@ -58,6 +58,7 @@ class SingleAccountSession {
       reconnecting: this.status === 'reconnecting',
       accountInfo: this.accountInfo,
       disconnectReason: this.disconnectReason,
+      qrCode: this.status === 'connected' ? null : this.qrCode,
       qrDataUrl: this.status === 'connected' ? null : this.qrDataUrl,
       qrTimestamp: this.qrTimestamp,
       qrExpirySeconds: this.qrExpirySeconds,
@@ -636,11 +637,13 @@ class MultiAccountBaileysService {
     }
   }
 
-  // Normalize sessionId (supports 'default' -> 'account_1')
+  // Normalize sessionId (supports 'default' -> 'account_1', 2 or '2' -> 'account_2')
   normalizeSessionId(sessionId) {
     if (!sessionId || sessionId === 'default') return 'account_1';
     if (typeof sessionId === 'number') return `account_${sessionId}`;
-    return sessionId;
+    const trimmed = String(sessionId).trim();
+    if (/^\d+$/.test(trimmed)) return `account_${trimmed}`;
+    return trimmed;
   }
 
   getAccount(sessionId) {
@@ -704,6 +707,27 @@ class MultiAccountBaileysService {
     return {
       success: false,
       error: 'Unable to allocate a new pairing slot.'
+    };
+  }
+
+  async waitForQr(sessionId, timeoutMs = 15000) {
+    const id = this.normalizeSessionId(sessionId);
+    const session = this.getAccount(id);
+    const start = Date.now();
+    while (Date.now() - start < timeoutMs) {
+      if (session.isConnected()) {
+        return { connected: true, status: session.getStatus() };
+      }
+      if (session.qrDataUrl && session.qrCode) {
+        return { connected: false, qrReady: true, status: session.getStatus() };
+      }
+      await new Promise(resolve => setTimeout(resolve, 300));
+    }
+    return {
+      connected: session.isConnected(),
+      qrReady: Boolean(session.qrDataUrl && session.qrCode),
+      timedOut: true,
+      status: session.getStatus()
     };
   }
 

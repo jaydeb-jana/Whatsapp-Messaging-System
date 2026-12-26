@@ -32,17 +32,24 @@ const ensureApiPinVerified = (req, res, next) => {
 // Dashboard & Stats
 router.get('/stats', dashboardController.getStatsApi);
 
-// WhatsApp Account Connection
+// WhatsApp Account Connection & Headless Full-Control API
 router.get('/whatsapp/status', whatsappController.getStatus);
 router.get('/whatsapp/accounts', whatsappController.getAllAccountsApi);
+router.get('/whatsapp/accounts/:sessionId', whatsappController.getAccountByIdApi);
+router.get('/whatsapp/qr', whatsappController.getQrApi);
+router.get('/whatsapp/qr/:sessionId', whatsappController.getQrApi);
+router.post('/whatsapp/link/qr', whatsappController.linkWithQrApi);
+router.post('/whatsapp/link/phone', whatsappController.linkWithPhoneApi);
 router.post('/whatsapp/connect', whatsappController.initConnect);
 router.post('/whatsapp/disconnect', whatsappController.disconnect);
 router.post('/whatsapp/reconnect', whatsappController.reconnectApi);
 router.post('/whatsapp/accounts/start-pairing', whatsappController.startPairingApi);
 router.post('/whatsapp/pairing-code', whatsappController.requestPairingCodeApi);
 router.post('/whatsapp/pairing/cancel', whatsappController.cancelPairingApi);
+router.delete('/whatsapp/pairing/:sessionId', whatsappController.cancelPairingApi);
 router.post('/whatsapp/accounts/add', whatsappController.addAccountApi);
 router.post('/whatsapp/accounts/remove', whatsappController.removeAccountApi);
+router.delete('/whatsapp/accounts/:sessionId', whatsappController.removeAccountApi);
 
 // Messaging APIs
 router.post('/messages/send', messagingLimiter, upload.any(), ensureApiPinVerified, messageController.sendMessageApi);

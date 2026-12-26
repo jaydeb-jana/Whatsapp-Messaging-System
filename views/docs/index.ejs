@@ -40,6 +40,7 @@
       <a href="#media-messaging" class="btn btn-secondary btn-sm" style="font-size: 0.78rem;">🖼️ Images &amp; Videos</a>
       <a href="#document-messaging" class="btn btn-secondary btn-sm" style="font-size: 0.78rem;">📄 Document Attachments</a>
       <a href="#rest-api" class="btn btn-secondary btn-sm" style="font-size: 0.78rem;">⚡ REST API Reference</a>
+      <a href="#headless-api" class="btn btn-secondary btn-sm" style="font-size: 0.78rem;">🤖 Headless Full-Control API</a>
       <a href="#phone-rules" class="btn btn-secondary btn-sm" style="font-size: 0.78rem;">🌐 Phone Formats</a>
     </div>
   </div>
@@ -448,7 +449,229 @@ fetch('http://localhost:4000/api/messages/send', {
           <span>cURL</span>
           <button type="button" class="btn-copy-code" onclick="copyCodeSnippet('code-curl-accs', this)">Copy cURL</button>
         </div>
-        <pre><code id="code-curl-accs">curl -X GET http://localhost:4000/api/whatsapp/accounts</code></pre>
+        <pre><code id="code-curl-accs">curl -X GET http://localhost:4000/api/whatsapp/accounts \
+  -H "x-api-pin: 123456"</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6B: Headless Full-Control API (Zero Dashboard Needed) -->
+  <section id="headless-api" class="card" style="margin-bottom: 2rem;">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">
+          <svg width="22" height="22" fill="none" stroke="#10b981" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>
+          </svg>
+          Headless Full-Control API (Never Open the Website)
+        </h2>
+        <p class="card-subtitle">Once deployed, link WhatsApp numbers via QR Code or Phone Pairing Code, check live status, reconnect, disconnect, permanently delete accounts, and send any media — 100% via REST API.</p>
+      </div>
+    </div>
+
+    <!-- Auth Summary -->
+    <div style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.5rem; font-size: 0.85rem; line-height: 1.65;">
+      <div><strong>Authentication (required on every <code>/api/*</code> request):</strong></div>
+      <div>Use any one of: <code>x-api-pin: YOUR_PIN</code> header, <code>Authorization: Bearer YOUR_PIN</code> header, or <code>?pin=YOUR_PIN</code> query parameter.</div>
+      <div style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.25rem;">Slot IDs accept <code>account_1</code>, <code>account_2</code>, or shorthand numbers like <code>1</code>, <code>2</code>.</div>
+    </div>
+
+    <!-- Complete Endpoint Matrix -->
+    <div style="overflow-x: auto; margin-bottom: 2rem;">
+      <table style="width: 100%; border-collapse: collapse; font-size: 0.83rem;">
+        <thead>
+          <tr style="border-bottom: 1px solid var(--border-color); text-align: left; color: var(--text-muted);">
+            <th style="padding: 0.65rem 0.75rem;">Method</th>
+            <th style="padding: 0.65rem 0.75rem;">Endpoint</th>
+            <th style="padding: 0.65rem 0.75rem;">Purpose</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom: 1px solid var(--border-color);">
+            <td style="padding: 0.65rem 0.75rem;"><span class="badge badge-success">POST</span></td>
+            <td style="padding: 0.65rem 0.75rem;"><code>/api/whatsapp/link/qr</code></td>
+            <td style="padding: 0.65rem 0.75rem;">One-call QR pairing: allocates a slot, starts WhatsApp handshake, and returns live <code>qrDataUrl</code> (base64 PNG) &amp; raw <code>qrCode</code>.</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--border-color);">
+            <td style="padding: 0.65rem 0.75rem;"><span class="badge badge-info">GET</span></td>
+            <td style="padding: 0.65rem 0.75rem;"><code>/api/whatsapp/qr/:sessionId</code></td>
+            <td style="padding: 0.65rem 0.75rem;">Poll latest QR code as JSON, or add <code>?format=png</code> to download the QR image directly.</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--border-color);">
+            <td style="padding: 0.65rem 0.75rem;"><span class="badge badge-success">POST</span></td>
+            <td style="padding: 0.65rem 0.75rem;"><code>/api/whatsapp/link/phone</code></td>
+            <td style="padding: 0.65rem 0.75rem;">One-call Phone Number pairing: allocates a slot (if omitted) and returns the official 8-digit pairing code.</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--border-color);">
+            <td style="padding: 0.65rem 0.75rem;"><span class="badge badge-info">GET</span></td>
+            <td style="padding: 0.65rem 0.75rem;"><code>/api/whatsapp/accounts</code></td>
+            <td style="padding: 0.65rem 0.75rem;">List all account slots, live connection statuses, and server safe capacity.</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--border-color);">
+            <td style="padding: 0.65rem 0.75rem;"><span class="badge badge-info">GET</span></td>
+            <td style="padding: 0.65rem 0.75rem;"><code>/api/whatsapp/accounts/:sessionId</code></td>
+            <td style="padding: 0.65rem 0.75rem;">Check a single account status (poll until <code>connected: true</code>).</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--border-color);">
+            <td style="padding: 0.65rem 0.75rem;"><span class="badge badge-success">POST</span></td>
+            <td style="padding: 0.65rem 0.75rem;"><code>/api/whatsapp/reconnect</code></td>
+            <td style="padding: 0.65rem 0.75rem;">Purge old session keys from MongoDB and start a clean fresh login handshake.</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--border-color);">
+            <td style="padding: 0.65rem 0.75rem;"><span class="badge badge-success">POST</span></td>
+            <td style="padding: 0.65rem 0.75rem;"><code>/api/whatsapp/disconnect</code></td>
+            <td style="padding: 0.65rem 0.75rem;">Disconnect or log out an account (<code>logout: true</code> clears credentials).</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--border-color);">
+            <td style="padding: 0.65rem 0.75rem;"><span class="badge badge-danger">DELETE</span></td>
+            <td style="padding: 0.65rem 0.75rem;"><code>/api/whatsapp/pairing/:sessionId</code></td>
+            <td style="padding: 0.65rem 0.75rem;">Cancel an unfinished temporary pairing attempt without saving a ghost slot.</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--border-color);">
+            <td style="padding: 0.65rem 0.75rem;"><span class="badge badge-danger">DELETE</span></td>
+            <td style="padding: 0.65rem 0.75rem;"><code>/api/whatsapp/accounts/:sessionId</code></td>
+            <td style="padding: 0.65rem 0.75rem;">Permanently delete an account from memory, MongoDB (<code>WhatsAppAuthState</code> &amp; <code>WhatsAppSession</code>), and disk.</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--border-color);">
+            <td style="padding: 0.65rem 0.75rem;"><span class="badge badge-success">POST</span></td>
+            <td style="padding: 0.65rem 0.75rem;"><code>/api/messages/send</code></td>
+            <td style="padding: 0.65rem 0.75rem;">Send <code>text</code>, <code>image</code>, <code>video</code>, <code>audio</code>, or <code>document</code> (any file as document).</td>
+          </tr>
+          <tr>
+            <td style="padding: 0.65rem 0.75rem;"><span class="badge badge-info">GET</span></td>
+            <td style="padding: 0.65rem 0.75rem;"><code>/api/messages/conversations</code></td>
+            <td style="padding: 0.65rem 0.75rem;">List API &amp; dashboard conversations stored in MongoDB (no mobile phone chat sync).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- HEADLESS 1: Link with QR Code -->
+    <div style="margin-bottom: 1.75rem;">
+      <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
+        <span class="badge badge-success" style="font-weight: 800; font-size: 0.8rem;">POST</span>
+        <code style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary);">/api/whatsapp/link/qr</code>
+        <span style="color: var(--text-muted); font-size: 0.82rem;">— Start QR Pairing &amp; Receive Live QR Code</span>
+      </div>
+      <div class="code-box-container">
+        <div class="code-box-header">
+          <span>cURL (One-Call QR Pairing + PNG Download)</span>
+          <button type="button" class="btn-copy-code" onclick="copyCodeSnippet('code-headless-qr', this)">Copy cURL</button>
+        </div>
+        <pre><code id="code-headless-qr"># 1. Start pairing & get qrDataUrl (base64 PNG) + sessionId
+curl -X POST http://localhost:4000/api/whatsapp/link/qr \
+  -H "Content-Type: application/json" \
+  -H "x-api-pin: 123456" \
+  -d '{}'
+
+# Optional: download the QR directly as a PNG image
+curl -X GET "http://localhost:4000/api/whatsapp/qr/account_1?format=png" \
+  -H "x-api-pin: 123456" \
+  --output whatsapp-qr.png
+
+# 2. Poll connection status until connected is true
+curl -X GET http://localhost:4000/api/whatsapp/accounts/account_1 \
+  -H "x-api-pin: 123456"</code></pre>
+      </div>
+    </div>
+
+    <!-- HEADLESS 2: Link with Phone Number -->
+    <div style="margin-bottom: 1.75rem;">
+      <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
+        <span class="badge badge-success" style="font-weight: 800; font-size: 0.8rem;">POST</span>
+        <code style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary);">/api/whatsapp/link/phone</code>
+        <span style="color: var(--text-muted); font-size: 0.82rem;">— Link via Official 8-Digit Phone Number Code</span>
+      </div>
+      <div class="code-box-container">
+        <div class="code-box-header">
+          <span>cURL (Phone Number Pairing Code)</span>
+          <button type="button" class="btn-copy-code" onclick="copyCodeSnippet('code-headless-phone', this)">Copy cURL</button>
+        </div>
+        <pre><code id="code-headless-phone">curl -X POST http://localhost:4000/api/whatsapp/link/phone \
+  -H "Content-Type: application/json" \
+  -H "x-api-pin: 123456" \
+  -d '{
+    "phoneNumber": "+919876543210",
+    "countryCode": "91"
+  }'
+
+# Example response:
+# {
+#   "success": true,
+#   "sessionId": "account_1",
+#   "slot": 1,
+#   "code": "ABCD1234",
+#   "formattedCode": "ABCD-1234",
+#   "pollUrl": "/api/whatsapp/accounts/account_1",
+#   "expiresInSeconds": 120
+# }</code></pre>
+      </div>
+    </div>
+
+    <!-- HEADLESS 3: Delete Account Permanently -->
+    <div style="margin-bottom: 1.5rem;">
+      <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
+        <span class="badge badge-danger" style="font-weight: 800; font-size: 0.8rem;">DELETE</span>
+        <code style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary);">/api/whatsapp/accounts/:sessionId</code>
+        <span style="color: var(--text-muted); font-size: 0.82rem;">— Permanently Delete Account from Server &amp; MongoDB</span>
+      </div>
+      <div class="code-box-container">
+        <div class="code-box-header">
+          <span>cURL (Permanent Account Removal)</span>
+          <button type="button" class="btn-copy-code" onclick="copyCodeSnippet('code-headless-delete', this)">Copy cURL</button>
+        </div>
+        <pre><code id="code-headless-delete">curl -X DELETE http://localhost:4000/api/whatsapp/accounts/account_1 \
+  -H "x-api-pin: 123456"
+
+# Or reconnect with a completely fresh session:
+curl -X POST http://localhost:4000/api/whatsapp/reconnect \
+  -H "Content-Type: application/json" \
+  -H "x-api-pin: 123456" \
+  -d '{ "sessionId": "account_1" }'</code></pre>
+      </div>
+    </div>
+
+    <!-- HEADLESS 4: Node.js Full Automation Example -->
+    <div>
+      <div class="code-box-container">
+        <div class="code-box-header">
+          <span>Node.js — Complete Headless Link + Status + Send + Delete Flow</span>
+          <button type="button" class="btn-copy-code" onclick="copyCodeSnippet('code-headless-node', this)">Copy Node.js</button>
+        </div>
+        <pre><code id="code-headless-node">const BASE_URL = 'http://localhost:4000/api';
+const HEADERS = { 'x-api-pin': '123456', 'Content-Type': 'application/json' };
+
+// 1. Link a WhatsApp account with QR Code (no browser dashboard needed!)
+const qrRes = await fetch(`${BASE_URL}/whatsapp/link/qr`, { method: 'POST', headers: HEADERS, body: '{}' });
+const qrData = await qrRes.json();
+console.log('Session:', qrData.sessionId, 'Scan QR:', qrData.qrDataUrl);
+
+// 2. Or link via Phone Number 8-digit pairing code
+// const phoneRes = await fetch(`${BASE_URL}/whatsapp/link/phone`, {
+//   method: 'POST', headers: HEADERS,
+//   body: JSON.stringify({ phoneNumber: '+919876543210', countryCode: '91' })
+// });
+// console.log('Pairing Code:', (await phoneRes.json()).formattedCode);
+
+// 3. Poll until connected
+const statusRes = await fetch(`${BASE_URL}/whatsapp/accounts/${qrData.sessionId}`, { headers: HEADERS });
+console.log('Status:', (await statusRes.json()).data);
+
+// 4. Send message using that linked account
+const sendRes = await fetch(`${BASE_URL}/messages/send`, {
+  method: 'POST',
+  headers: HEADERS,
+  body: JSON.stringify({
+    senderAccount: qrData.sessionId,
+    recipient: '+919876543210',
+    messageType: 'text',
+    content: 'Hello from headless REST API!'
+  })
+});
+console.log('Sent:', await sendRes.json());
+
+// 5. Permanently delete account when no longer needed
+// await fetch(`${BASE_URL}/whatsapp/accounts/${qrData.sessionId}`, { method: 'DELETE', headers: HEADERS });</code></pre>
       </div>
     </div>
   </section>
