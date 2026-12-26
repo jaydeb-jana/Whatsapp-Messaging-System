@@ -696,10 +696,15 @@ body.sidebar-open {
     z-index: 1000;
     width: 280px;
     max-width: 85vw;
-    box-shadow: 15px 0 40px rgba(0, 0, 0, 0.7);
+    box-shadow: none;
+    visibility: hidden;
+    pointer-events: none;
   }
   .sidebar.open {
     transform: translateX(0);
+    box-shadow: 12px 0 32px rgba(15, 23, 42, 0.25);
+    visibility: visible;
+    pointer-events: auto;
   }
   .sidebar-close-btn {
     display: flex !important;
