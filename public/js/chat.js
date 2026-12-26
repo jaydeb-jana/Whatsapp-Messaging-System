@@ -484,6 +484,10 @@
   });
 
   document.addEventListener('DOMContentLoaded', async () => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('sender') === 'random' && senderSelect) {
+      senderSelect.value = 'random';
+    }
     await loadConversations();
     if (window.initialChatRecipient) {
       openConversation(window.initialChatRecipient);
