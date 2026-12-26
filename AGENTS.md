@@ -9,8 +9,9 @@ All user notifications and confirmation interactions must use:
 - `window.showConfirmDialog({ title, message, confirmText, cancelText, type })` for async confirmations.
 - `window.showAlertDialog({ title, message, buttonText, type })` for alert dialogs.
 
-### 2. Strict English UI
-All user-facing interface text in views, templates, CSS, and JS must be written in professional English.
+### 2. Strict English UI & Pointer Cursor on All Clickable Elements
+- All user-facing interface text in views, templates, CSS, and JS must be written in professional English.
+- Every clickable/interactive element (`a`, `button`, `[role="button"]`, `[onclick]`, `select`, cards, tabs, switches, checkboxes) **MUST** show `cursor: pointer` on hover (and `cursor: not-allowed` when disabled).
 
 ### 3. Server & Client Architecture
 - **Main API Server & Dashboard (`server.js`):** Node.js, Express, EJS, Vanilla JS/CSS, Socket.IO, Baileys v7, Mongoose/MongoDB on **Port 4000**.

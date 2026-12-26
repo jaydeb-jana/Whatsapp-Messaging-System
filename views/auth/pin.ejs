@@ -32,6 +32,21 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    a,
+    a *,
+    button,
+    button *,
+    [role="button"],
+    [onclick],
+    label[for] {
+      cursor: pointer;
+    }
+
+    button:disabled,
+    [disabled] {
+      cursor: not-allowed;
+    }
+
     .pin-shell {
       width: 100%;
       max-width: 440px;

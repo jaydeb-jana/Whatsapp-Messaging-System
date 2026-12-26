@@ -74,6 +74,36 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Global Clickable Cursor Rule: always show hand pointer on every interactive element */
+a,
+a *,
+button,
+button *,
+[role="button"],
+[onclick],
+select,
+summary,
+label[for],
+input[type="button"],
+input[type="submit"],
+input[type="reset"],
+input[type="checkbox"],
+input[type="radio"],
+input[type="file"],
+.nav-item,
+.slot-card,
+.add-slot-card,
+.chat-list-item,
+.clickable {
+  cursor: pointer;
+}
+
+button:disabled,
+[disabled],
+.disabled {
+  cursor: not-allowed;
+}
+
 /* Scrollbar Styling */
 ::-webkit-scrollbar {
   width: 8px;

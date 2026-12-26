@@ -65,6 +65,11 @@ const HTML = /* html */ `<!DOCTYPE html>
       color: var(--text);
       line-height: 1.45;
     }
+    a, a *, button, button *, [role="button"], [onclick], select, summary, label[for],
+    input[type="button"], input[type="submit"], input[type="checkbox"], input[type="radio"], input[type="file"] {
+      cursor: pointer;
+    }
+    button:disabled, [disabled] { cursor: not-allowed; }
     .topbar {
       position: sticky;
       top: 0;

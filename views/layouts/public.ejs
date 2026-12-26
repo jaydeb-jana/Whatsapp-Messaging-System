@@ -51,6 +51,26 @@
     a {
       color: inherit;
       text-decoration: none;
+      cursor: pointer;
+    }
+
+    a,
+    a *,
+    button,
+    button *,
+    [role="button"],
+    [onclick],
+    select,
+    summary,
+    label[for],
+    input[type="submit"],
+    input[type="button"] {
+      cursor: pointer;
+    }
+
+    button:disabled,
+    [disabled] {
+      cursor: not-allowed;
     }
 
     .pub-container {

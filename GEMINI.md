@@ -12,6 +12,7 @@
 ## 2. English-Only Web Interface
 - The entire web UI (labels, buttons, titles, instructions, cards, modals, placeholders, toasts, error messages) **must be in English only**.
 - No Bengali text may appear in HTML templates or client scripts (except within sent/received WhatsApp message content where Unicode/Bengali messaging is fully supported).
+- **Pointer Cursor Standard:** Every clickable link, button, tab, card, toggle, select, or element with `onclick` **MUST** display `cursor: pointer` (hand cursor) on hover, and `cursor: not-allowed` when disabled.
 
 ## 3. Technology Stack & Framework Boundaries
 - Backend: Node.js, Express.js, Baileys (`@whiskeysockets/baileys`), MongoDB (Mongoose), Socket.IO.
