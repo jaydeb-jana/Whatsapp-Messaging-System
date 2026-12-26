@@ -72,6 +72,7 @@
           <label for="chat-sender-select" style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); white-space: nowrap;">Send From:</label>
           <select id="chat-sender-select" class="form-control chat-sender-select">
             <% if (accounts && accounts.length > 0) { %>
+              <option value="random" data-connected="true">Random Sender (Auto-Pick Connected)</option>
               <% accounts.forEach(acc => { %>
                 <option value="<%= acc.sessionId %>" <%= acc.connected ? 'data-connected="true"' : 'data-connected="false"' %>>
                   Slot #<%= acc.slot %> — <%= acc.accountInfo ? (acc.accountInfo.formattedPhone || acc.accountInfo.name) : acc.status %>

@@ -19,7 +19,7 @@ class MessageService {
    * @param {string} [options.customFileName] - Custom filename for documents
    * @param {string} [options.idempotencyKey] - Token to prevent duplicate submissions
    */
-  async sendMessage({ senderAccount = null, recipient, messageType, content = '', file = null, customFileName = null, idempotencyKey = null }) {
+  async sendMessage({ senderAccount = null, randomSender = false, recipient, messageType, content = '', file = null, customFileName = null, idempotencyKey = null }) {
     // 1. Prevent duplicate submission if idempotency key passed and already processed
     if (idempotencyKey) {
       const existing = await Message.findOne({ messageId: idempotencyKey });
@@ -33,14 +33,36 @@ class MessageService {
       }
     }
 
-    // 2. Select sender account and verify connection
-    const targetAccount = senderAccount ? baileysService.getAccount(senderAccount) : null;
-    const senderSession = (targetAccount && targetAccount.isConnected())
-      ? targetAccount
-      : baileysService.accounts.get(baileysService.getConnectedAccounts()[0]?.sessionId);
+    // 2. Select sender account (supports explicit slot/code OR random connected account rotation)
+    const connectedAccounts = baileysService.getConnectedAccounts();
+    const normalizedSender = senderAccount ? String(senderAccount).trim().toLowerCase() : '';
+    const useRandomSender = randomSender === true ||
+      normalizedSender === 'random' ||
+      normalizedSender === 'auto' ||
+      !normalizedSender;
+
+    let senderSession = null;
+    let selectionMode = 'specific';
+
+    if (useRandomSender) {
+      if (connectedAccounts.length === 0) {
+        throw new Error('No connected WhatsApp accounts available. Please link at least one account first.');
+      }
+      const picked = connectedAccounts[Math.floor(Math.random() * connectedAccounts.length)];
+      senderSession = baileysService.accounts.get(picked.sessionId);
+      selectionMode = 'random';
+      logger.info(`[Random Sender] Selected ${senderSession?.label || picked.sessionId} (${picked.accountInfo?.formattedPhone || picked.sessionId}) out of ${connectedAccounts.length} connected accounts.`);
+    } else {
+      const targetAccount = baileysService.getAccount(senderAccount);
+      if (targetAccount && targetAccount.isConnected()) {
+        senderSession = targetAccount;
+      } else {
+        throw new Error(`Selected WhatsApp account (${targetAccount?.label || senderAccount}) is not connected.`);
+      }
+    }
 
     if (!senderSession || !senderSession.isConnected()) {
-      throw new Error(senderAccount ? `Selected WhatsApp account (${targetAccount?.label || senderAccount}) is not connected.` : 'WhatsApp is not connected. Please connect via QR code first.');
+      throw new Error('WhatsApp is not connected. Please connect an account first.');
     }
 
     const sock = senderSession.socket;
@@ -88,6 +110,7 @@ class MessageService {
         metadata: {
           country,
           senderLabel: senderSession.label,
+          selectionMode,
           originalName: file ? file.originalname : null
         }
       });

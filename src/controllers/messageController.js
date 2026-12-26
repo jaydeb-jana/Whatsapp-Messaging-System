@@ -133,8 +133,11 @@ exports.sendMessageApi = async (req, res) => {
       }
     }
 
+    const randomSender = req.body.randomSender === true || req.body.randomSender === 'true' || req.body.random === true || req.body.random === 'true';
+
     const result = await messageService.sendMessage({
       senderAccount: senderAccount || null,
+      randomSender,
       recipient,
       messageType,
       content,
@@ -143,9 +146,13 @@ exports.sendMessageApi = async (req, res) => {
       idempotencyKey
     });
 
+    const sentMsg = result?.message || result;
     return res.json({
       success: true,
       message: 'Message sent successfully!',
+      senderAccount: sentMsg?.senderSessionId || null,
+      senderPhone: sentMsg?.senderPhone || null,
+      selectionMode: sentMsg?.metadata?.selectionMode || (randomSender || !senderAccount || senderAccount === 'random' ? 'random' : 'specific'),
       data: result
     });
   } catch (err) {

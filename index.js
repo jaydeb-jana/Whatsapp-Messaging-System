@@ -488,6 +488,7 @@ const HTML = /* html */ `<!DOCTYPE html>
             <p class="card-sub">Link via QR Code or 8-digit Phone Number, reconnect, disconnect, or delete permanently.</p>
           </div>
           <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" onclick="fetchLinkedCodes()">Get Linked Codes</button>
             <button type="button" class="btn btn-primary btn-sm" onclick="openLinkModal('qr')">+ Link via QR</button>
             <button type="button" class="btn btn-info btn-sm" onclick="openLinkModal('phone')">+ Link via Phone</button>
           </div>
@@ -757,7 +758,8 @@ const HTML = /* html */ `<!DOCTYPE html>
       const added = data.addedAccounts || [];
 
       senderSelect.innerHTML = added.length
-        ? added.map((a) => '<option value="' + escapeHtml(a.sessionId) + '">Slot #' + a.slot + ' — ' + escapeHtml(a.accountInfo ? a.accountInfo.formattedPhone : a.status) + '</option>').join('')
+        ? '<option value="random">Random Sender (Auto-Pick Connected)</option>' +
+          added.map((a) => '<option value="' + escapeHtml(a.sessionId) + '">Slot #' + a.slot + ' — ' + escapeHtml(a.accountInfo ? a.accountInfo.formattedPhone : a.status) + '</option>').join('')
         : '<option value="">No accounts linked</option>';
 
       if (!added.length) {
@@ -1036,6 +1038,15 @@ const HTML = /* html */ `<!DOCTYPE html>
         refreshAll();
       } else {
         showToast(data.error || 'Delete failed', 'error');
+      }
+    }
+
+    async function fetchLinkedCodes() {
+      const { ok, data } = await apiFetch('GET', '/api/whatsapp/linked');
+      if (ok && data.success) {
+        showToast('Linked: ' + data.totalLinked + ' | Connected: ' + data.totalConnected + ' (see API Inspector)', 'info');
+      } else {
+        showToast(data.error || 'Failed to fetch linked accounts', 'error');
       }
     }
 

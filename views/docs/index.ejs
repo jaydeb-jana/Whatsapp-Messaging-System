@@ -504,6 +504,11 @@ fetch('http://localhost:4000/api/messages/send', {
           </tr>
           <tr style="border-bottom: 1px solid var(--border-color);">
             <td style="padding: 0.65rem 0.75rem;"><span class="badge badge-info">GET</span></td>
+            <td style="padding: 0.65rem 0.75rem;"><code>/api/whatsapp/linked</code></td>
+            <td style="padding: 0.65rem 0.75rem;">List how many accounts are linked, their phone numbers, and exact sender <code>code</code> (<code>account_1</code>, etc.) for sending messages.</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--border-color);">
+            <td style="padding: 0.65rem 0.75rem;"><span class="badge badge-info">GET</span></td>
             <td style="padding: 0.65rem 0.75rem;"><code>/api/whatsapp/accounts</code></td>
             <td style="padding: 0.65rem 0.75rem;">List all account slots, live connection statuses, and server safe capacity.</td>
           </tr>
@@ -535,7 +540,7 @@ fetch('http://localhost:4000/api/messages/send', {
           <tr style="border-bottom: 1px solid var(--border-color);">
             <td style="padding: 0.65rem 0.75rem;"><span class="badge badge-success">POST</span></td>
             <td style="padding: 0.65rem 0.75rem;"><code>/api/messages/send</code></td>
-            <td style="padding: 0.65rem 0.75rem;">Send <code>text</code>, <code>image</code>, <code>video</code>, <code>audio</code>, or <code>document</code> (any file as document).</td>
+            <td style="padding: 0.65rem 0.75rem;">Send <code>text</code>, <code>image</code>, <code>video</code>, <code>audio</code>, or <code>document</code>. Pass <code>senderAccount: "random"</code> (or omit it) to pick a random connected account automatically.</td>
           </tr>
           <tr>
             <td style="padding: 0.65rem 0.75rem;"><span class="badge badge-info">GET</span></td>

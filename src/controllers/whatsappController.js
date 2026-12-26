@@ -68,6 +68,40 @@ exports.getAllAccountsApi = (req, res) => {
   }
 };
 
+exports.getLinkedAccountsApi = (req, res) => {
+  try {
+    const connectedOnly = req.query.connectedOnly === '1' || req.query.connectedOnly === 'true';
+    const source = connectedOnly ? baileysService.getConnectedAccounts() : baileysService.getAddedAccounts();
+    const accounts = source.map(acc => ({
+      code: acc.sessionId,
+      senderAccount: acc.sessionId,
+      slot: acc.slot,
+      label: acc.label,
+      phoneNumber: acc.accountInfo?.phoneNumber || null,
+      formattedPhone: acc.accountInfo?.formattedPhone || null,
+      name: acc.accountInfo?.name || null,
+      status: acc.status,
+      connected: Boolean(acc.connected)
+    }));
+
+    return res.json({
+      success: true,
+      totalLinked: baileysService.getAddedAccounts().length,
+      totalConnected: baileysService.getConnectedAccounts().length,
+      accounts,
+      usage: {
+        specificSender: 'Pass senderAccount: "<code>" to POST /api/messages/send',
+        randomSender: 'Pass senderAccount: "random" (or set randomSender: true) to send from a random connected account'
+      }
+    });
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      error: err.message
+    });
+  }
+};
+
 exports.startPairingApi = (req, res) => {
   try {
     const result = baileysService.startNewAccountPairing();

@@ -34,6 +34,7 @@ router.get('/stats', dashboardController.getStatsApi);
 
 // WhatsApp Account Connection & Headless Full-Control API
 router.get('/whatsapp/status', whatsappController.getStatus);
+router.get('/whatsapp/linked', whatsappController.getLinkedAccountsApi);
 router.get('/whatsapp/accounts', whatsappController.getAllAccountsApi);
 router.get('/whatsapp/accounts/:sessionId', whatsappController.getAccountByIdApi);
 router.get('/whatsapp/qr', whatsappController.getQrApi);
