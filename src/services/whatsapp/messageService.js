@@ -34,11 +34,26 @@ class MessageService {
       }
     }
 
-    // 2. Select sender account (supports explicit slot/code, random flag, or persistent Random Send toggle)
-    const connectedAccounts = baileysService.getConnectedAccounts();
+    // 2. Select sender account (supports cold-start wake-up wait on sleeping cloud hosts like Render)
+    let connectedAccounts = baileysService.getConnectedAccounts();
     const normalizedSender = senderAccount ? String(senderAccount).trim().toLowerCase() : '';
     const isExplicitRandom = randomSender === true || normalizedSender === 'random' || normalizedSender === 'auto';
     const isOmitted = !normalizedSender;
+
+    // Wait for MongoDB/WhatsApp auto-restore if server just woke from sleep
+    if (isExplicitRandom || isOmitted) {
+      if (connectedAccounts.length === 0) {
+        logger.info('[Wake-Up] Waiting for WhatsApp account to finish connecting before sending...');
+        await baileysService.waitForConnectedAccount(null, 45000);
+        connectedAccounts = baileysService.getConnectedAccounts();
+      }
+    } else {
+      const targetCheck = baileysService.getAccount(senderAccount);
+      if (!targetCheck || !targetCheck.isConnected()) {
+        logger.info(`[Wake-Up] Waiting for ${targetCheck?.label || senderAccount} to finish connecting before sending...`);
+        await baileysService.waitForConnectedAccount(senderAccount, 45000);
+      }
+    }
 
     let useRandomSender = isExplicitRandom;
     if (!isExplicitRandom && isOmitted) {

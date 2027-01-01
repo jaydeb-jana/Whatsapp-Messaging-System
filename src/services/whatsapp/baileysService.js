@@ -36,10 +36,11 @@ class SingleAccountSession {
     this.pairingCode = null;
     this.accountInfo = null;
     this.reconnectAttempts = 0;
-    this.maxReconnectAttempts = 10;
+    this.maxReconnectAttempts = Infinity; // Never permanently abandon a valid saved session
     this.isReconnecting = false;
     this.isExplicitDisconnect = false;
     this.reconnectTimeout = null;
+    this.lastConnectedAt = null;
     this.silentLogger = pino({ level: 'silent' });
     this.broadcast = ioCallback;
     this.isAdded = hasExistingSession(this.sessionId);
@@ -166,7 +167,10 @@ class SingleAccountSession {
         printQRInTerminal: false,
         browser: Browsers.ubuntu('Chrome'),
         connectTimeoutMs: 60000,
-        keepAliveIntervalMs: 25000,
+        defaultQueryTimeoutMs: 60000,
+        keepAliveIntervalMs: 15000,
+        retryRequestDelayMs: 250,
+        markOnlineOnConnect: false,
         emitOwnEvents: false,
         syncFullHistory: false,
         shouldSyncHistoryMessage: () => false
@@ -244,6 +248,7 @@ class SingleAccountSession {
 
           this.isAdded = true;
           this.disconnectReason = null;
+          this.lastConnectedAt = Date.now();
           logger.success(`[${this.label}] Connected successfully! Account: ${this.accountInfo.name} (${this.accountInfo.formattedPhone})`);
 
           await this.updateDatabase('connected', {
@@ -376,8 +381,12 @@ class SingleAccountSession {
             this.reconnectAttempts += 1;
             this.isReconnecting = true;
 
-            const backoffMs = Math.min(3000 * Math.pow(1.5, this.reconnectAttempts - 1), 30000);
-            logger.info(`[${this.label}] Scheduling reconnect attempt ${this.reconnectAttempts}/${this.maxReconnectAttempts} in ${backoffMs}ms...`);
+            const isQuickRestart = statusCode === 515 || statusCode === DisconnectReason.restartRequired;
+            const backoffMs = isQuickRestart
+              ? 1200
+              : Math.min(2000 * Math.pow(1.5, Math.min(this.reconnectAttempts - 1, 10)), 60000);
+
+            logger.info(`[${this.label}] Scheduling auto-reconnect attempt #${this.reconnectAttempts} in ${backoffMs}ms (code=${statusCode ?? 'unknown'})...`);
 
             await this.updateDatabase('reconnecting', { reconnectCount: this.reconnectAttempts });
 
@@ -386,21 +395,16 @@ class SingleAccountSession {
               sessionId: this.sessionId,
               label: this.label,
               status: 'reconnecting',
-              attempt: this.reconnectAttempts,
-              maxAttempts: this.maxReconnectAttempts
+              attempt: this.reconnectAttempts
             });
             this.broadcast('whatsapp:account_update', this.getStatus());
 
-            if (this.reconnectAttempts <= this.maxReconnectAttempts) {
-              this.reconnectTimeout = setTimeout(() => {
-                this.initSocket().catch((err) => {
-                  logger.error(`[${this.label}] Reconnection error:`, err);
-                });
-              }, backoffMs);
-            } else {
-              this.status = 'disconnected';
-              this.broadcast('whatsapp:account_update', this.getStatus());
-            }
+            if (this.reconnectTimeout) clearTimeout(this.reconnectTimeout);
+            this.reconnectTimeout = setTimeout(() => {
+              this.initSocket().catch((err) => {
+                logger.error(`[${this.label}] Reconnection error:`, err.message || err);
+              });
+            }, backoffMs);
           }
         }
       });
@@ -932,7 +936,116 @@ class MultiAccountBaileysService {
     return await session.requestPairingCode(phoneNumber);
   }
 
+  async waitForConnectedAccount(targetSessionId = null, timeoutMs = 45000) {
+    const start = Date.now();
+    const targetId = targetSessionId ? this.normalizeSessionId(targetSessionId) : null;
+
+    // Kick off reconnect immediately if the target account has saved credentials but is idle/disconnected
+    if (targetId) {
+      const target = this.getAccount(targetId);
+      if (target && !target.isConnected() && !target.isExplicitDisconnect && !target.isReconnecting && target.status !== 'connecting') {
+        const hasCreds = await hasSavedMongoSession(targetId);
+        if (hasCreds) {
+          logger.info(`[Wake-Up] Triggering instant restore for ${target.label} (${targetId})...`);
+          target.initSocket(false).catch(err => logger.warn(`[Wake-Up] Restore warning for ${targetId}:`, err.message));
+        }
+      }
+    }
+
+    while (Date.now() - start < timeoutMs) {
+      if (targetId) {
+        const acc = this.getAccount(targetId);
+        if (acc && acc.isConnected()) return acc;
+      } else {
+        const connected = this.getConnectedAccounts();
+        if (connected.length > 0) {
+          return this.accounts.get(connected[0].sessionId) || null;
+        }
+      }
+
+      // If no target is actively restoring/connecting and startup restore finished, no point waiting forever
+      const anyConnecting = Array.from(this.accounts.values()).some(
+        s => s.status === 'connecting' || s.status === 'reconnecting' || s.isReconnecting
+      );
+      if (!this.isRestoring && !anyConnecting) {
+        // Double-check if any saved session exists; if so wait briefly once more, else stop early
+        const waitedMs = Date.now() - start;
+        if (waitedMs > 2500) break;
+      }
+
+      await new Promise(resolve => setTimeout(resolve, 400));
+    }
+
+    if (targetId) {
+      const acc = this.getAccount(targetId);
+      return acc && acc.isConnected() ? acc : null;
+    }
+    const connected = this.getConnectedAccounts();
+    return connected.length > 0 ? (this.accounts.get(connected[0].sessionId) || null) : null;
+  }
+
+  startWatchdog(intervalMs = 30000) {
+    if (this._watchdogTimer) return;
+    this._watchdogTimer = setInterval(async () => {
+      try {
+        for (const session of this.accounts.values()) {
+          if (!session.isAdded || session.isExplicitDisconnect || session.isPendingPairing) continue;
+          if (session.disconnectReason && session.disconnectReason.toLowerCase().includes('logged out')) continue;
+
+          // 1. Detect zombie/half-open WebSocket when status claims "connected"
+          if (session.status === 'connected') {
+            const ws = session.socket?.ws;
+            const readyState = typeof ws?.readyState === 'number' ? ws.readyState : (ws?.socket?.readyState);
+            if (!session.socket || (typeof readyState === 'number' && readyState > 1)) {
+              logger.warn(`[Watchdog] Detected dead socket on ${session.label} (readyState=${readyState}). Triggering auto-recovery...`);
+              session.status = 'reconnecting';
+              session.initSocket(false).catch(err => {
+                logger.warn(`[Watchdog] Recovery error for ${session.label}:`, err.message);
+              });
+            }
+            continue;
+          }
+
+          // 2. Revive any saved account stuck in disconnected state (not logged out)
+          if (session.status === 'disconnected' && !session.isReconnecting && !session.reconnectTimeout) {
+            const hasCreds = await hasSavedMongoSession(session.sessionId);
+            if (hasCreds) {
+              logger.info(`[Watchdog] Reviving idle saved session for ${session.label} (${session.sessionId})...`);
+              session.initSocket(false).catch(err => {
+                logger.warn(`[Watchdog] Revive error for ${session.label}:`, err.message);
+              });
+            }
+          }
+        }
+      } catch (err) {
+        logger.warn('[Watchdog] Health check warning:', err.message);
+      }
+    }, intervalMs);
+
+    if (typeof this._watchdogTimer.unref === 'function') {
+      this._watchdogTimer.unref();
+    }
+    logger.info(`WhatsApp connection watchdog active (interval: ${Math.round(intervalMs / 1000)}s).`);
+  }
+
+  stopWatchdog() {
+    if (this._watchdogTimer) {
+      clearInterval(this._watchdogTimer);
+      this._watchdogTimer = null;
+    }
+  }
+
   async autoRestoreAll() {
+    this.isRestoring = true;
+    try {
+      await this._runAutoRestoreAll();
+    } finally {
+      this.isRestoring = false;
+    }
+    this.startWatchdog(30000);
+  }
+
+  async _runAutoRestoreAll() {
     let highestSlotToScan = this.maxAccounts;
     try {
       if (mongoose.connection.readyState === 1) {

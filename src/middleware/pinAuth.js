@@ -6,6 +6,7 @@ function pinAuthMiddleware(req, res, next) {
 
   // Public paths allowed without PIN
   const publicPrefixes = [
+    '/health',
     '/auth/pin',
     '/auth/verify',
     '/auth/logout',

@@ -40,13 +40,32 @@ async function bootstrap() {
       logger.info(`API Send Message: POST http://localhost:${PORT}/api/messages/send`);
     });
 
-    // 5. Auto-restore WhatsApp accounts (up to 5 accounts)
+    // 5. Auto-restore WhatsApp accounts & start connection watchdog
     await baileysService.autoRestoreAll();
+
+    // 6. Optional self-ping keep-alive for cloud hosts (Render free tier)
+    const keepAliveBase = (process.env.KEEP_ALIVE_URL || process.env.RENDER_EXTERNAL_URL || '').trim().replace(/\/+$/, '');
+    let keepAliveTimer = null;
+    if (keepAliveBase && /^https?:\/\//i.test(keepAliveBase)) {
+      const intervalMs = Math.max(parseInt(process.env.KEEP_ALIVE_INTERVAL_MS || '600000', 10) || 600000, 60000);
+      const pingUrl = `${keepAliveBase}/health`;
+      keepAliveTimer = setInterval(async () => {
+        try {
+          await fetch(pingUrl, { method: 'GET' });
+        } catch (err) {
+          logger.warn(`Keep-alive ping failed (${pingUrl}):`, err.message);
+        }
+      }, intervalMs);
+      if (typeof keepAliveTimer.unref === 'function') keepAliveTimer.unref();
+      logger.info(`Keep-alive self-ping enabled -> ${pingUrl} every ${Math.round(intervalMs / 60000)} min`);
+    }
 
     // Graceful Shutdown
     const handleShutdown = async (signal) => {
       logger.info(`Received ${signal}. Shutting down gracefully...`);
       try {
+        if (keepAliveTimer) clearInterval(keepAliveTimer);
+        baileysService.stopWatchdog();
         await baileysService.disconnectAll(false); // disconnect active sockets without logging out sessions
         await disconnectDatabase();
         server.close(() => {
